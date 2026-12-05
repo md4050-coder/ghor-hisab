@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ঘর নির্মাণের মালামাল ও খরচ ক্যালকুলেটর</title>
+  <meta name="description" content="টিনের ঘর, হাফ-বিল্ডিং ও আরসিসি ছাদ বিল্ডিংয়ের মালামাল ও আনুমানিক খরচ হিসাব করুন, দরজা-জানালাসহ 2D নকশা দেখুন।" />
+  <meta name="theme-color" content="#1b5e20" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏠%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #1565c0;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --border: #d8e2dc;
+      --text: #1e293b;
+      --muted: #52606d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 70px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 390px;
+      padding: 26px 22px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.09);
+      border: 1px solid var(--border);
+    }
+    .auth-card h2 { margin: 0 0 6px; color: var(--primary); text-align: center; }
+    .auth-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); text-align: center; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .input-wrap { position: relative; }
+    input[type="email"], input[type="password"], input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    .toggle-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-danger { background: #c62828; color: #fff; }
+    .auth-msg { font-size: 13px; margin-top: 10px; text-align: center; color: #c62828; min-height: 18px; }
+
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar .user-badge { font-size: 13.5px; font-weight: 600; }
+    .topbar button {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      color: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; font-size: 14px; opacity: 0.92; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--primary);
+      border-bottom: 1px solid #eef2f0;
+      padding-bottom: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .radio-pill {
+      flex: 1 1 150px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .radio-pill input { accent-color: var(--primary); }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    .room-head, .room-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 44px;
+      gap: 8px;
+      align-items: center;
+    }
+    .room-head { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 2px 4px; }
+    .room-row { margin-bottom: 8px; }
+    .room-row input { min-width: 0; }
+    .room-items{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 12px;padding:6px 8px;background:#f6f9f7;border-radius:8px;font-size:12.5px}.room-chip{display:flex;align-items:center;gap:4px;cursor:pointer}
+    .plan-shell { margin-top: 14px; border: 1px solid #cfd8dc; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 2px 10px rgba(16,42,20,.07); }
+    .plan-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: linear-gradient(135deg,#0f3d1a,#1b5e20); color: #fff; font-size: 13px; font-weight: 600; }
+    .plan-toolbar .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
+    .plan-stage { background: #fdfefe; }
+    .plan-stage svg { width: 100%; height: auto; display: block; }
+    .plan-stage text { font-family: inherit; }
+    .plan-stage .pd-line { stroke: #546e7a; stroke-width: 1; }
+    .plan-stage .pd-ext { stroke: #90a4ae; stroke-width: .7; }
+    .plan-stage .pd-tick { stroke: #37474f; stroke-width: 1.4; }
+    .plan-stage .pd-text { fill: #263238; font-weight: 600; paint-order: stroke; stroke: #fdfefe; stroke-width: 3px; stroke-linejoin: round; }
+    .plan-stage .po-leaf { stroke: #b45309; stroke-width: 2.2; stroke-linecap: round; }
+    .plan-stage .po-arc { fill: none; stroke: #b45309; stroke-width: 1.1; stroke-dasharray: 3 2.5; opacity: .85; }
+    .plan-stage .po-jamb { stroke: #2b3742; stroke-width: 2; }
+    .plan-stage .pw-line { stroke: #1565c0; stroke-width: 1.2; }
+    .plan-stage .pw-mid { stroke: #1565c0; stroke-width: 1.8; }
+    .plan-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 12px; border-top: 1px solid #e3e9ee; background: #f8faf9; font-size: 12.5px; color: #37474f; }
+    .plan-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+    .plan-warn { margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.6; background: #fff8e1; color: #7a5200; border-top: 1px solid #f0d9a4; }
+    .plan-empty { padding: 30px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+    .notice { margin: 4px 0 14px; padding: 14px; background: #fff8e1; border: 1px solid #f0d9a4; border-radius: 12px; font-size: 13.5px; line-height: 1.75; color: #7a5200; }
+    .foot-note { text-align: center; font-size: 12.5px; color: var(--muted); margin: 6px 0 18px; line-height: 1.7; }
+    .toast { position: fixed; left: 50%; bottom: 78px; transform: translate(-50%, 14px); max-width: 92vw; background: #17231d; color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.28); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 200; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .link-btn { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 10px; width: 100%; font-size: 14px; }
+    .auth-msg.ok { color: #1b5e20; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #auth-screen { position: fixed; inset: 0; z-index: 300; background: rgba(12,36,18,.62); overflow-y: auto; align-items: flex-start; padding-top: 7vh; }
+    .auth-close { display: block; width: 100%; margin-top: 4px; padding: 11px; background: #f1f5f2; border: 1px solid #cfd8dc; border-radius: 10px; font-size: 14px; font-weight: 600; color: #37474f; cursor: pointer; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #e8f5e9;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-box span { display: block; font-size: 12px; color: var(--muted); }
+    .stat-box strong { font-size: 16px; color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    td:last-child, th:last-child { text-align: right; }
+    .total-banner {
+      background: #1b5e20;
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .total-banner .big-price { font-size: 22px; font-weight: 800; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .sticky-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #102a14;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 99;
+      box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
+    }
+    .hidden { display: none !important; }
+    @media print {
+      #auth-screen, .topbar, .action-row, .sticky-footer, .tabs, .plan-toolbar, #rooms-list, .toast { display: none !important; }
+      .plan-shell { box-shadow: none; }
+      body { background: #fff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="auth-screen" class="hidden">
+  <div class="auth-card">
+    <h2>🏠 লগইন (ঐচ্ছিক)</h2>
+    <p>লগইন ছাড়াই ক্যালকুলেটর ব্যবহার করা যায়। লগইন করলে আপনার সেভ করা হিসাব অন্যদের থেকে আলাদা থাকবে।</p>
+    <div class="field">
+      <label>ইমেইল ঠিকানা</label>
+      <input type="email" id="login-email" placeholder="example@gmail.com" autocomplete="username" inputmode="email" autocapitalize="none" />
+    </div>
+    <div class="field">
+      <label>পাসওয়ার্ড</label>
+      <div class="input-wrap">
+        <input type="password" id="login-pass" placeholder="কমপক্ষে 6 অক্ষরের পাসওয়ার্ড" autocomplete="current-password" />
+        <button type="button" class="toggle-eye" onclick="togglePassword()" title="পাসওয়ার্ড দেখুন/লুকান">👁️</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" data-auth-btn onclick="handleLogin()">লগইন করুন</button>
+    <button type="button" class="btn btn-accent btn-block" style="margin-top:8px;" data-auth-btn onclick="handleSignup()">নতুন অ্যাকাউন্ট খুলুন</button>
+    <button type="button" class="link-btn" data-auth-btn onclick="handleReset()">পাসওয়ার্ড ভুলে গেছেন?</button>
+    <div id="auth-msg" class="auth-msg" role="alert"></div>
+    <button type="button" class="auth-close" onclick="closeAuth()">✕ লগইন ছাড়াই ব্যবহার করুন</button>
+  </div>
+</div>
+
+<div id="app-screen">
+  <div class="topbar">
+    <div class="user-badge">👤 <span id="active-user-email">অতিথি (লগইন ছাড়া)</span></div>
+    <button type="button" id="btn-login-open" onclick="openAuth()">🔐 লগইন / অ্যাকাউন্ট</button>
+    <button type="button" id="btn-logout" class="hidden" onclick="handleLogout()">লগআউট</button>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h1>🏠 ঘর নির্মাণের মালামাল ও খরচ ক্যালকুলেটর</h1>
+      <p>মাপ ও এলাকা দিন, ইট-সিমেন্ট-বালু-রড-টিন ও মিস্ত্রি মজুরির হিসাব সাথে সাথে দেখুন। যেটা লাগবে শুধু সেটাতেই টিক দিন, যেটা আপনার আছে সেটা টিক দেবেন না। কিছুই নিজে থেকে যোগ হবে না।</p>
+    </div>
+
+    <div class="card">
+      <h2>📍 1. আপনার এলাকা বাছুন (বাজারদর অটো বসে যাবে)</h2>
+      <div class="radio-group">
+        <label class="radio-pill"><input type="radio" name="region" value="general" checked onchange="applyRegion()"> সাধারণ গড় বাজারদর (বাংলাদেশ)</label>
+        <label class="radio-pill"><input type="radio" name="region" value="ctg" onchange="applyRegion()"> চট্টগ্রাম অঞ্চল (ইট ও বালুর স্থানীয় দর)</label>
+        <label class="radio-pill"><input type="radio" name="region" value="dhaka" onchange="applyRegion()"> ঢাকা ও আশপাশ এলাকা</label>
+        <label class="radio-pill"><input type="radio" name="region" value="rural" onchange="applyRegion()"> মফস্বল / গ্রামাঞ্চল (সাশ্রয়ী দর)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏡 2. ঘরের ধরন ও নকশা বাছুন</h2>
+      <div class="radio-group">
+        <label class="radio-pill"><input type="radio" name="houseType" value="tin" onchange="calculateAll()"> 🛖 সম্পূর্ণ টিনের ঘর</label>
+        <label class="radio-pill"><input type="radio" name="houseType" value="half" checked onchange="calculateAll()"> 🏡 হাফ-বিল্ডিং ঘর</label>
+        <label class="radio-pill"><input type="radio" name="houseType" value="rcc" onchange="calculateAll()"> 🏢 আরসিসি ছাদ বিল্ডিং</label>
+      </div>
+      <div class="radio-group">
+        <label class="radio-pill"><input type="radio" name="shape" value="line" checked onchange="toggleLShape()"> ▬ লম্বাটে সারি ঘর</label>
+        <label class="radio-pill"><input type="radio" name="shape" value="lshape" onchange="toggleLShape()"> ┗ এল (L) সিস্টেম ঘর</label>
+        <label class="radio-pill"><input type="radio" name="shape" value="flat" onchange="toggleLShape()"> ▦ এক ছাদের নিচে ফ্ল্যাট/ইউনিট</label>
+      </div>
+
+      <div class="grid-3">
+        <div class="field"><label>মূল ঘরের দৈর্ঘ্য (ফিট)</label><input type="number" id="mainLen" value="36" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>মূল ঘরের প্রস্থ (ফিট)</label><input type="number" id="mainWid" value="12" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>সামনের বারান্দার প্রস্থ (ফিট)</label><input type="number" id="verandaWid" value="6" min="0" oninput="calculateAll()"></div>
+      </div>
+
+      <div id="l-shape-box" class="grid-2 hidden">
+        <div class="field"><label>এল (L) বাঁকানো অংশের দৈর্ঘ্য (ফিট)</label><input type="number" id="lLen" value="16" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>এল (L) বাঁকানো অংশের প্রস্থ (ফিট)</label><input type="number" id="lWid" value="11" min="0" oninput="calculateAll()"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field"><label>মোট রুমের সংখ্যা</label><input type="number" id="roomCount" value="3" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>বেডরুম সংখ্যা</label><input type="number" id="bedCount" value="2" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>গেস্ট রুম সংখ্যা</label><input type="number" id="guestCount" value="1" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>ড্রয়িং ও ডাইনিং স্পেস</label><input type="number" id="diningCount" value="1" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>দেয়াল বা বেড়ার উচ্চতা (ফিট)</label><input type="number" id="wallHeight" value="9" min="5" oninput="calculateAll()"></div>
+        <div class="field">
+          <label>তলা সংখ্যা (শুধু ছাদ বিল্ডিং)</label>
+          <select id="floors" onchange="calculateAll()">
+            <option value="1">1 তলা</option>
+            <option value="2">2 তলা</option>
+            <option value="3">3 তলা</option>
+          </select>
+        </div>
+        <div class="field"><label>দরজার সংখ্যা</label><input type="number" id="doorCount" value="3" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>জানালার সংখ্যা</label><input type="number" id="winCount" value="3" min="0" oninput="calculateAll()"></div>
+      </div>
+
+            <div class="grid-3">
+        <div class="field"><label>🚪 দরজার মাপ (বাছুন)</label><select id="doorPreset" onchange="presetSize('door')"><option value="2.5,6.5">2.5 × 6.5 ফিট (ভেতরের/বাথরুম)</option><option value="3,7" selected>3 × 7 ফিট (সাধারণ)</option><option value="3.5,7">3.5 × 7 ফিট (মূল দরজা)</option><option value="4,7">4 × 7 ফিট (বড়/ডাবল)</option><option value="c">নিজে মাপ দিন</option></select></div>
+        <div class="field"><label>দরজা চওড়া (ফিট)</label><input type="number" id="doorW" value="3" min="1" step="0.25" oninput="sizeInput('door')"></div>
+        <div class="field"><label>দরজা উচ্চতা (ফিট)</label><input type="number" id="doorH" value="7" min="1" step="0.25" oninput="sizeInput('door')"></div>
+        <div class="field"><label>🪟 জানালার মাপ (বাছুন)</label><select id="winPreset" onchange="presetSize('win')"><option value="2,2">2 × 2 ফিট (ভেন্টিলেটর)</option><option value="3,3.5">3 × 3.5 ফিট (ছোট)</option><option value="4,4" selected>4 × 4 ফিট (সাধারণ)</option><option value="5,4">5 × 4 ফিট (বড়)</option><option value="6,4">6 × 4 ফিট (বড় স্লাইডিং)</option><option value="c">নিজে মাপ দিন</option></select></div>
+        <div class="field"><label>জানালা চওড়া (ফিট)</label><input type="number" id="winW" value="4" min="1" step="0.25" oninput="sizeInput('win')"></div>
+        <div class="field"><label>জানালা উচ্চতা (ফিট)</label><input type="number" id="winH" value="4" min="1" step="0.25" oninput="sizeInput('win')"></div>
+      </div>
+      <div class="foot-note" style="text-align:left">মাপ বদলালে দেয়ালের হিসাব, দরজা-জানালার দাম (সাধারণ 3×7 ও 4×4 মাপের দরের অনুপাতে) ও 2D নকশা আপনাআপনি বদলাবে।</div>
+      <div class="action-row">
+        <button type="button" class="btn btn-outline" onclick="resetZero()">🔄 সব মাপ 0 (শূন্য) করুন</button>
+        <button type="button" class="btn btn-outline" onclick="setDefaultSizes()">📋 আদর্শ মাপ বসান</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🗺 3. ঘরের 2D নকশা ও ভেতরের সাজ (খাট, সোফা, ডাইনিং, ফল সিলিং)</h2>
+      <div id="rooms-list"></div>
+      <button type="button" class="btn btn-outline" onclick="addRoom2D()">➕ রুম যোগ</button>
+      <button type="button" class="btn btn-outline" onclick="autoFurnish()">✨ রুম অনুযায়ী অটো সাজান</button>
+      <label class="check-item" style="margin-top:8px;">
+        <input type="checkbox" id="use2DLayout" onchange="calculateAll()">
+        নকশা অনুযায়ী দেয়াল ও পার্টিশন হিসাবে ধরুন
+      </label>
+      <div class="grid-2" style="margin-top:10px">
+        <div class="field"><label>ফার্নিচারের মান</label><select id="furnGrade" onchange="calculateAll()"><option value="1">সাধারণ মান</option><option value="1.6">ভালো মান (প্রায় 1.6 গুণ দাম)</option><option value="2.5">প্রিমিয়াম মান (প্রায় 2.5 গুণ দাম)</option></select></div>
+        <div class="field"><label>ফল সিলিংয়ের ধরন (বর্গফুট)</label><select id="fcRate" onchange="calculateAll()"><option value="95">পিভিসি ফল সিলিং (95 টাকা)</option><option value="150" selected>জিপসাম ফল সিলিং (150 টাকা)</option><option value="220">ডিজাইন + লাইটিংসহ (220 টাকা)</option></select></div>
+      </div>
+      <div class="foot-note" style="text-align:left">👆 প্রতিটি রুমের নিচের বক্সে যা যা লাগবে শুধু সেটাতে টিক দিন। টিক দিলেই নকশার ভেতরে দেখা যাবে এবং খরচে যোগ হবে। না দিলে কিছুই ধরা হবে না।</div>
+      <div class="plan-shell">
+        <div class="plan-toolbar"><span>📐 ঘরের প্ল্যান (দরজা-জানালাসহ)</span><span class="chip" id="plan-chip"></span></div>
+        <div id="canvas-2d" class="plan-stage"></div>
+        <div id="plan-legend" class="plan-legend"></div>
+        <div id="plan-warn" class="plan-warn hidden"></div>
+      </div>
+    </div>
+
+        <div class="card">
+      <h2>🧊 3D ডিজাইন (ইঞ্জিনিয়ারিং ভিউ, লাইটসহ)</h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn" onclick="set3D('iso')">📐 আইসোমেট্রিক</button>
+        <button type="button" class="tab-btn" onclick="set3D('top')">🔝 টপ ভিউ</button>
+        <button type="button" class="tab-btn" onclick="set3D('front')">🏠 সামনের এলিভেশন</button>
+        <button type="button" class="tab-btn" onclick="set3D('inside')">🚶 ভেতরে ঢুকুন</button>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="b-lbl" onclick="set3D('lbl')">📏 মাপ ও নাম</button>
+        <button type="button" class="tab-btn" id="b-roof" onclick="set3D('roof')">🏚 ছাদ / চাল</button>
+        <button type="button" class="tab-btn" id="b-night" onclick="set3D('night')">🌙 রাতের লাইট</button>
+      </div>
+      <div id="v3d" style="border-radius:12px;overflow:hidden;border:1px solid #cfd8dc;background:#dbeaf3;min-height:160px"></div>
+      <div id="walk-ui" class="hidden" style="margin-top:8px">
+        <div class="tabs">
+          <button type="button" class="tab-btn" onclick="goRoom(-1)">◀ আগের রুম</button>
+          <button type="button" class="tab-btn" onclick="goRoom(1)">পরের রুম ▶</button>
+          <button type="button" class="tab-btn" id="b-tour" onclick="toggleTour()">▶ অটো ট্যুর</button>
+        </div>
+        <div class="tabs">
+          <button type="button" class="tab-btn" onclick="walk(1)">⬆ এগোন</button>
+          <button type="button" class="tab-btn" onclick="walk(-1)">⬇ পিছোন</button>
+          <button type="button" class="tab-btn" onclick="turn(0.6)">↶ বাঁয়ে ঘুরুন</button>
+          <button type="button" class="tab-btn" onclick="turn(-0.6)">↷ ডানে ঘুরুন</button>
+        </div>
+        <div id="walk-items" style="padding:10px;background:#f1f8f2;border:1px solid #cfe3d3;border-radius:10px;font-size:13.5px;line-height:1.7"></div>
+      </div>
+      <div id="v3d-info" class="foot-note" style="text-align:left"></div>
+      <div class="foot-note" style="text-align:left">☝ এক আঙুলে টেনে ঘোরান, দুই আঙুলে (বা মাউস স্ক্রল করে) জুম করুন। "ভেতরে ঢুকুন" চাপলে রুমের ভেতর থেকে চারপাশ ঘুরে দেখা যায়। ছাদ বন্ধ রাখলে ভেতরের সাজ দেখা যায়, চালু করলে টিনের চাল বা আরসিসি ছাদ দেখা যায়।</div>
+    </div>
+
+    <div class="card">
+      <h2>🧱 4. মাটি, ভিটা বালু ভরাট ও কাঠামোর অপশন</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label>জমির মাটির ধরন</label>
+          <select id="soilType" onchange="calculateAll()">
+            <option value="1">শক্ত / উঁচু জমি (সাধারণ)</option>
+            <option value="1.15">মাঝারি জমি (+15% খরচ)</option>
+            <option value="1.3">নিচু / ভরাট নরম জমি (+30% খরচ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ভিটা বালু ভরাট (ফিট)</label>
+          <input type="number" id="sandFill" value="1.5" step="0.5" min="0" oninput="calculateAll()">
+        </div>
+        <div class="field">
+          <label>ইটের দেয়ালের পুরুত্ব</label>
+          <select id="wallThick" onchange="calculateAll()">
+            <option value="5">5 ইঞ্চি দেয়াল (সাশ্রয়ী)</option>
+            <option value="10">10 ইঞ্চি দেয়াল (মজবুত)</option>
+          </select>
+        </div>
+      </div>
+      <label class="check-item"><input type="checkbox" id="optFloor" onchange="calculateAll()"> ফ্লোর পাকা করা (ইট সলিং + 3 ইঞ্চি ঢালাই ও ফিনিশিং)</label>
+      <label class="check-item"><input type="checkbox" id="optPlaster" onchange="calculateAll()"> দেয়াল প্লাস্টার করা (ভেতরে ও বাইরে সম্পূর্ণ)</label>
+      <label class="check-item"><input type="checkbox" id="optPillar" onchange="calculateAll()"> নতুন আরসিসি পিলার ও বিম লাগবে (লাগলে টিক দিন)</label>
+      <label class="check-item"><input type="checkbox" id="optGrill" onchange="calculateAll()"> জানালার লোহার গ্রিল, মশার নেট ও দরজার লক-হার্ডওয়্যার</label>
+      <label class="check-item"><input type="checkbox" id="optParapet" onchange="calculateAll()"> ছাদের চারপাশে 3 ফিট উঁচু প্যারাপেট দেয়াল ও জলছাদ</label>
+      <label class="check-item"><input type="checkbox" id="optWastage" onchange="calculateAll()"> মালামালের 5% বাড়তি ধরুন (ভাঙা ও অপচয়ের জন্য)</label>
+    </div>
+
+    <div class="card">
+      <h2>🚿 5. অ্যাটাচড টয়লেট ও রান্নাঘর হিসাব</h2>
+      <div class="grid-2">
+        <div class="field"><label>কয়টি অ্যাটাচড / পাকা টয়লেট?</label><input type="number" id="toiletCount" value="0" min="0" oninput="calculateAll()"></div>
+        <div class="field">
+          <label>টয়লেটের মান ও ফিটিংস</label>
+          <select id="toiletGrade" onchange="calculateAll()">
+            <option value="22000">সাধারণ পাকা (প্যান, বেসিন, সিমেন্ট ফিনিশিং)</option>
+            <option value="45000">আধুনিক বাথরুম (টাইলস + হাই-কমোড ও শাওয়ার)</option>
+          </select>
+        </div>
+        <div class="field"><label>কয়টি কিচেন / রান্নাঘর?</label><input type="number" id="kitchenCount" value="0" min="0" oninput="calculateAll()"></div>
+        <div class="field">
+          <label>কিচেনের ধরন</label>
+          <select id="kitchenGrade" onchange="calculateAll()">
+            <option value="18000">সাধারণ পাকা রান্নাঘর ও স্ল্যাব</option>
+            <option value="38000">টাইলস, স্টেইনলেস সিঙ্ক ও এক্সহস্ট ফ্যানসহ</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>সেপটিক ট্যাংক ও পানির ট্যাংকি</label>
+        <select id="tankOption" onchange="calculateAll()">
+          <option value="0">আগে থেকে আছে / লাগবে না (0 টাকা)</option>
+          <option value="18000">রিং-স্ল্যাব সেফটি ট্যাংক + 500 লিটার পানির ট্যাংকি (প্রায় 18,000 টাকা)</option>
+          <option value="42000">পাকা ইটের সেপটিক ট্যাংক + 1000 লিটার ট্যাংকি ও মোটর পাম্প (প্রায় 42,000 টাকা)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>✨ 6. ফ্লোর টাইলস, রঙ ও কারেন্ট ওয়্যারিং</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>কোথায় ফ্লোর টাইলস বসাবেন?</label>
+          <select id="tilesArea" onchange="calculateAll()">
+            <option value="none">টাইলস লাগবে না (সাধারণ সিমেন্ট ফিনিশিং)</option>
+            <option value="rooms">শুধু রুমের ভেতরে ফ্লোর টাইলস</option>
+            <option value="all">রুম ও বারান্দা সব জায়গায় ফ্লোর টাইলস</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>টাইলসের মান ও দর (প্রতি বর্গফুট)</label>
+          <select id="tilesRate" onchange="calculateAll()">
+            <option value="65">সাধারণ সিরামিক টাইলস (প্রতি বর্গফুট 65 টাকা)</option>
+            <option value="95">ভালো মানের ফ্লোর টাইলস (প্রতি বর্গফুট 95 টাকা)</option>
+            <option value="135">প্রিমিয়াম মিরর পলিশ টাইলস (প্রতি বর্গফুট 135 টাকা)</option>
+          </select>
+        </div>
+      </div>
+      <label class="check-item"><input type="checkbox" id="optPaint" onchange="calculateAll()"> রঙ ও ফিনিশিং (সিলার, পুটি, প্লাস্টিক রঙ ও রঙমিস্ত্রি খরচ)</label>
+      <label class="check-item"><input type="checkbox" id="optElectric" onchange="calculateAll()"> কারেন্ট / ইলেকট্রিক ওয়্যারিং (তার, পাইপ, সুইচ-সকেট, ডিবি বক্স ও মিস্ত্রি)</label>
+    </div>
+
+            <div class="card">
+      <h2>🪟 ঐচ্ছিক: থাই গ্লাস ও টিনের নিচের ফোম / সিলিং</h2>
+      <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">যেটা লাগবে না বা আগে থেকে আছে, সেটা 0 / "লাগবে না" রাখুন। থাই গ্লাসের জানালা-দরজার দাম সাধারণ পাল্লার জায়গায় বসবে, দুইবার ধরা হবে না।</p>
+      <div class="grid-3">
+        <div class="field"><label>থাই গ্লাস জানালা (কয়টি?)</label><input type="number" id="thaiWin" value="0" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>থাই গ্লাস দরজা (কয়টি?)</label><input type="number" id="thaiDoor" value="0" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>থাই গ্লাসের দর (বর্গফুট)</label><select id="thaiRate" onchange="calculateAll()"><option value="450">সাধারণ অ্যালুমিনিয়াম ফ্রেম (450 টাকা)</option><option value="600" selected>ভালো মান (600 টাকা)</option><option value="800">প্রিমিয়াম / ডাবল গ্লাস (800 টাকা)</option></select></div>
+        <div class="field"><label>টিনের নিচে ফোম / সিলিং</label><select id="ceilType" onchange="calculateAll()"><option value="0">লাগবে না</option><option value="35">শুধু ফোম / ফয়েল ইনসুলেশন (বর্গফুট 35 টাকা)</option><option value="95">পিভিসি সিলিং বোর্ড (বর্গফুট 95 টাকা)</option><option value="125">ফোম + পিভিসি সিলিং (বর্গফুট 125 টাকা)</option><option value="150">জিপসাম / ফলস সিলিং (বর্গফুট 150 টাকা)</option></select></div>
+        <div class="field"><label>সিলিং কোথায়?</label><select id="ceilArea" onchange="calculateAll()"><option value="rooms">শুধু রুমের ভেতরে</option><option value="all">রুম ও বারান্দা</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 7. অতিরিক্ত খরচ (যেগুলো প্রায়ই বাদ পড়ে)</h2>
+      <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">এগুলো ধরলে বাস্তব মোট খরচের প্রায় 90–95% হিসাবে আসবে। বাকিটা আসবাব, ইন্টেরিয়র, জমি ও বিশেষ কাজ।</p>
+      <label class="check-item"><input type="checkbox" id="optEarth" onchange="calculateAll()"> মাটি কাটা, ভিত খনন ও সাইট প্রস্তুত (মজুরি)</label>
+      <label class="check-item"><input type="checkbox" id="optFound" onchange="calculateAll()"> ভিত বিম, প্লিন্থ, লিন্টেল / কলাম ও ফুটিং ঢালাই (আরসিসিতে কংক্রিট, হাফ-বিল্ডিংয়ে রডসহ)</label>
+      <label class="check-item"><input type="checkbox" id="optTransport" onchange="calculateAll()"> গাড়িভাড়া, মাল নামানো ও বহন (মালের প্রায় 4%)</label>
+      <label class="check-item"><input type="checkbox" id="optMisc" onchange="calculateAll()"> সাইট বিবিধ (কিউরিং পানি, অস্থায়ী বিদ্যুৎ, পরিষ্কার, প্রহরী)</label>
+      <label class="check-item"><input type="checkbox" id="optGate" onchange="calculateAll()"> লোহার মূল গেট (প্রায় 20,000 টাকা)</label>
+            <label class="check-item"><input type="checkbox" id="optMason" onchange="calculateAll()"> রাজমিস্ত্রি / কাঠামো মিস্ত্রির মজুরি (সব কাজের মূল মজুরি)</label>
+      <label class="check-item"><input type="checkbox" id="optRoofLab" onchange="calculateAll()"> টিনের চাল / কাঠামো বসানোর মজুরি (টিন ও হাফ-বিল্ডিং)</label>
+      <label class="check-item"><input type="checkbox" id="optCenter" onchange="calculateAll()"> ছাদ সেন্টারিং ও ঢালাই-রড বাঁধাই মজুরি (শুধু আরসিসি)</label>
+      <label class="check-item"><input type="checkbox" id="optStair" onchange="calculateAll()"> সিঁড়ি ঢালাই ও রেলিং (শুধু আরসিসি 2-3 তলা)</label>
+      <label class="check-item"><input type="checkbox" id="optFan" onchange="calculateAll()"> সিলিং ফ্যান ও লাইট ফিটিংস (নিচের সংখ্যা অনুযায়ী)</label>
+      <div class="grid-3" style="margin-top:8px">
+        <div class="field"><label>সীমানা প্রাচীর (ফিট লম্বা)</label><input type="number" id="boundaryLen" value="0" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>সিলিং ফ্যান (সংখ্যা)</label><input type="number" id="fanCount" value="3" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>লাইট (বাল্ব/টিউব সংখ্যা)</label><input type="number" id="lightCount" value="6" min="0" oninput="calculateAll()"></div>
+        <div class="field"><label>পানির উৎস</label><select id="waterSrc" onchange="calculateAll()"><option value="0">আছে / লাগবে না</option><option value="12000">হাতে টানা টিউবওয়েল (প্রায় 12,000)</option><option value="35000">সাবমারসিবল / ডিপ টিউবওয়েল (প্রায় 35,000)</option></select></div>
+        <div class="field"><label>নকশা, ইঞ্জিনিয়ার ও অনুমোদন</label><select id="costDesign" onchange="calculateAll()"><option value="0">লাগবে না</option><option value="12">নকশা ও অনুমোদন (বর্গফুট 12 টাকা)</option><option value="30">নকশা + ইঞ্জিনিয়ার তদারকি (বর্গফুট 30 টাকা)</option></select></div>
+        <div class="field"><label>অপ্রত্যাশিত খরচ (বাফার)</label><select id="contingency" onchange="calculateAll()"><option value="0" selected>ধরব না</option><option value="5">5% বাড়তি</option><option value="10">10% বাড়তি</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💰 8. বাজারদর পরিবর্তন করুন (ঐচ্ছিক)</h2>
+      <div class="grid-3">
+        <div class="field"><label>1নং ইট, প্রতি পিস (টাকা)</label><input type="number" id="rateBrick" value="13" oninput="calculateAll()"></div>
+        <div class="field"><label>সিমেন্ট, প্রতি বস্তা (টাকা)</label><input type="number" id="rateCement" value="550" oninput="calculateAll()"></div>
+        <div class="field"><label>বালু, প্রতি সিএফটি (টাকা)</label><input type="number" id="rateSand" value="45" oninput="calculateAll()"></div>
+        <div class="field"><label>এমএস রড, প্রতি কেজি (টাকা)</label><input type="number" id="rateRod" value="92" oninput="calculateAll()"></div>
+        <div class="field"><label>টিন, প্রতি বর্গফুট (টাকা)</label><input type="number" id="rateTin" value="75" oninput="calculateAll()"></div>
+        <div class="field"><label>লোহার অ্যাঙ্গেল/পাইপ, কেজি (টাকা)</label><input type="number" id="rateAngle" value="105" oninput="calculateAll()"></div>
+        <div class="field"><label>দরজা (চৌকাঠসহ), প্রতিটি (টাকা)</label><input type="number" id="rateDoor" value="8500" oninput="calculateAll()"></div>
+        <div class="field"><label>জানালা (পাল্লাসহ), প্রতিটি (টাকা)</label><input type="number" id="rateWin" value="6500" oninput="calculateAll()"></div>
+        <div class="field"><label>খোয়া, প্রতি সিএফটি (টাকা)</label><input type="number" id="rateKhoa" value="95" oninput="calculateAll()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 9. মালামাল ও খরচের পূর্ণাঙ্গ এস্টিমেট</h2>
+      <div class="stats-bar">
+        <div class="stat-box"><span>মোট ফ্লোর এরিয়া</span><strong id="statFloor">0 বর্গফুট</strong></div>
+        <div class="stat-box"><span>দেয়াল / বেড়া</span><strong id="statWall">0 বর্গফুট</strong></div>
+        <div class="stat-box"><span>চাল / ছাদ এরিয়া</span><strong id="statRoof">0 বর্গফুট</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-view="all" onclick="setViewMode('all', this)">সব খরচ (মাল + মিস্ত্রি)</button>
+        <button type="button" class="tab-btn" data-view="mat" onclick="setViewMode('mat', this)">🛒 শুধু দোকানের মাল</button>
+        <button type="button" class="tab-btn" data-view="lab" onclick="setViewMode('lab', this)">👷 শুধু মিস্ত্রি মজুরি</button>
+        <button type="button" class="tab-btn" onclick="toggleUnit(this)">⚖ টন / হাজারে দেখুন</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>মালামাল ও কাজের বিবরণ</th>
+            <th>পরিমাণ</th>
+            <th>খরচ (টাকা)</th>
+          </tr>
+        </thead>
+        <tbody id="estimate-body"></tbody>
+      </table>
+
+      <div class="total-banner">
+        <div>
+          <div style="font-size:13px; opacity:0.9;">সর্বমোট আনুমানিক খরচ</div>
+          <div style="font-size:12.5px;">প্রতি বর্গফুট গড়: <strong id="perSqftCost">0 টাকা</strong></div>
+        </div>
+        <div class="big-price" id="grandTotal">0 টাকা</div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" onclick="saveEstimateLocal()">💾 হিসাব সেভ করুন</button>
+        <button type="button" class="btn btn-accent" onclick="shareWhatsApp()">📲 হোয়াটসঅ্যাপে পাঠান</button>
+        <button type="button" class="btn btn-outline" onclick="copyEstimateText()">📋 লিস্ট কপি করুন</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">🖨 প্রিন্ট / PDF সেভ করুন</button>
+        <button type="button" class="btn btn-danger" onclick="clearSavedLocal()">🗑 সেভ করা হিসাব মুছুন</button>
+      </div>
+
+      <div style="margin-top:14px; padding:12px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;">
+        <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">📦 সেভ কোড (পরে হিসাব ফিরিয়ে আনতে ব্যবহার করুন)</div>
+        <textarea id="saveCodeBox" rows="2" placeholder="কোড কপি করুন বা আগের কোড এখানে পেস্ট করুন..."></textarea>
+        <div class="action-row">
+          <button type="button" class="btn btn-outline" onclick="generateSaveCode()">📋 কোড তৈরি ও কপি করুন</button>
+          <button type="button" class="btn btn-primary" onclick="restoreSaveCode()">♻ হিসাব ফিরিয়ে আনুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:0">
+    <div class="notice">⚠️ <b>জেনে রাখুন:</b> এটি শুধু বাজেটের আনুমানিক ধারণা, কোনো নির্মাণ নকশা, ড্রয়িং বা চূড়ান্ত কোটেশন নয়। মাপ ও দাম ঠিকমতো দিলেও মালামাল সাধারণত 10 থেকে 15% এদিক-ওদিক হতে পারে, আরসিসি ও দোতলায় রড ও ঢালাইয়ে 20 থেকে 25% পর্যন্ত। ঢালাইয়ের আগে ইঞ্জিনিয়ারের ড্রয়িং থেকে রড ও সিমেন্ট মিলিয়ে নিন। এই হিসাবের ওপর ভিত্তি করে নেওয়া কোনো আর্থিক বা নির্মাণ সিদ্ধান্তের দায় এই সাইটের নয়। 2D নকশায় দরজা-জানালার অবস্থান স্বয়ংক্রিয়ভাবে বসানো, শুধু ধারণার জন্য।</div>
+    <div class="foot-note">🔒 লগইন ছাড়াই সব ব্যবহার করা যায়। লগইন ছাড়া "সেভ" করলে হিসাব এই ব্রাউজারে থাকে, এই ফোন যে ব্যবহার করবে সে-ই দেখতে পারবে। লগইন করে সেভ করলে সেটা আপনার অ্যাকাউন্টের নামে আলাদা থাকে। অন্য ফোনে নিতে "সেভ কোড" ব্যবহার করুন।</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="sticky-footer">
+    <span>লাইভ মোট আনুমানিক খরচ: <strong id="stickyTotal" style="font-size:17px; color:#a5d6a7;">0 টাকা</strong></span>
+    <button type="button" class="btn btn-primary" style="padding:6px 12px;" onclick="saveEstimateLocal()">💾 সেভ</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+  const firebaseConfig = {
+    apiKey: "AIzaSyAWCb18H_LwdHWwug9z6tvdE6deJwBOfXQ",
+    authDomain: "gore-hisab.firebaseapp.com",
+    projectId: "gore-hisab",
+    storageBucket: "gore-hisab.firebasestorage.app",
+    messagingSenderId: "361143288034",
+    appId: "1:361143288034:web:4f2e9343896c12ccc09ebb",
+    measurementId: "G-BQTBCGKPNV"
+  };
+  const BASE = "https://www.gstatic.com/firebasejs/13.4.0/";
+  const $ = id => document.getElementById(id);
+  const setMsg = (t, ok) => { const m = $("auth-msg"); m.textContent = t || ""; m.classList.toggle("ok", !!ok); };
+  const setBusy = b => document.querySelectorAll("[data-auth-btn]").forEach(x => x.disabled = b);
+  const ERR = {
+    "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/wrong-password": "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/user-not-found": "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+    "auth/missing-password": "পাসওয়ার্ড দিন।",
+    "auth/email-already-in-use": "এই ইমেইলে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।",
+    "auth/weak-password": "পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে 6 অক্ষর)।",
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ নেই। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    "auth/operation-not-allowed": "এই লগইন পদ্ধতি চালু করা হয়নি।"
+  };
+  const errText = e => (ERR[e && e.code] || "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।") + (e && e.code && !ERR[e.code] ? " [" + e.code + "]" : "");
+
+  let api = null, auth = null;
+
+  async function boot() {
+    try {
+      const [A, Au] = await Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-auth.js")]);
+      api = Au;
+      auth = Au.getAuth(A.initializeApp(firebaseConfig));
+      try { await Au.setPersistence(auth, Au.browserLocalPersistence); } catch (e) {}
+      Au.onAuthStateChanged(auth, user => {
+        window.currentUid = user ? user.uid : null;
+        setAuthUI(user);
+        loadSavedLocal();
+        calculateAll();
+      });
+    } catch (e) {
+      setMsg("লগইন সেবার সাথে সংযোগ হচ্ছে না। ইন্টারনেট দেখে পেজটি আবার খুলুন। লগইন ছাড়া ক্যালকুলেটর চলবে।");
+      setBusy(true);
+      window.currentUid = null;
+      loadSavedLocal();
+      calculateAll();
+    }
+  }
+
+  function creds() { return { email: $("login-email").value.trim(), pass: $("login-pass").value }; }
+
+  window.handleLogin = async function () {
+    if (!api) return;
+    const { email, pass } = creds();
+    if (!email || !pass) { setMsg("ইমেইল এবং পাসওয়ার্ড দিন।"); return; }
+    setMsg("লগইন হচ্ছে...", true); setBusy(true);
+    try { await api.signInWithEmailAndPassword(auth, email, pass); setMsg(""); $("login-pass").value = ""; }
+    catch (e) { setMsg(errText(e)); }
+    finally { setBusy(false); }
+  };
+
+  window.handleSignup = async function () {
+    if (!api) return;
+    const { email, pass } = creds();
+    if (!email || pass.length < 6) { setMsg("সঠিক ইমেইল ও কমপক্ষে 6 অক্ষরের পাসওয়ার্ড দিন।"); return; }
+    setMsg("অ্যাকাউন্ট তৈরি হচ্ছে...", true); setBusy(true);
+    try { await api.createUserWithEmailAndPassword(auth, email, pass); setMsg(""); $("login-pass").value = ""; }
+    catch (e) { setMsg(errText(e)); }
+    finally { setBusy(false); }
+  };
+
+  window.handleReset = async function () {
+    if (!api) return;
+    const { email } = creds();
+    if (!email) { setMsg("আগে উপরে আপনার ইমেইল ঠিকানা লিখুন।"); return; }
+    setBusy(true);
+    try { await api.sendPasswordResetEmail(auth, email); setMsg("পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে। স্প্যাম ফোল্ডারও দেখুন।", true); }
+    catch (e) { setMsg(errText(e)); }
+    finally { setBusy(false); }
+  };
+
+  window.handleLogout = async function () {
+    try { if (api) await api.signOut(auth); } catch (e) {}
+    location.reload(); // আগের ব্যবহারকারীর মাপ স্ক্রিনে না থাকার জন্য
+  };
+
+  $("login-pass").addEventListener("keydown", e => { if (e.key === "Enter") window.handleLogin(); });
+  boot();
+</script>
+
+<script>
+  let rooms2D = [
+    { name: "বেডরুম 1", len: 12, wid: 12 },
+    { name: "বেডরুম 2", len: 12, wid: 12 },
+    { name: "গেস্ট রুম", len: 12, wid: 12 }
+  ];
+  let viewMode = "all";
+  let altUnit = false;
+  let lastRows = [];
+  let lastFloorArea = 0;
+
+  const $id = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (id, d = 0) => { const v = +$id(id).value; return (isFinite(v) && v > 0) ? Math.min(v, 10000000) : d; };
+  const fmt = n => Math.round(+n || 0).toLocaleString("en-IN");
+  const ft = v => String(Math.round(v * 10) / 10);
+  const r1 = v => Math.round(v * 10) / 10;
+  const ITEMS = {
+    bed: { n: "খাট (ডাবল, গদিসহ)", sn: "খাট", p: 28000, w: 5.5, h: 6.5, pref: "top", wall: 1 },
+    sofa: { n: "সোফা সেট", sn: "সোফা", p: 35000, w: 7, h: 3, pref: "top", wall: 1 },
+    ward: { n: "আলমারি / ওয়ার্ডরোব", sn: "আলমারি", p: 18000, w: 4, h: 1.8, pref: "tl", wall: 1 },
+    dress: { n: "ড্রেসিং টেবিল", sn: "ড্রেসিং", p: 9000, w: 3, h: 1.5, pref: "bl", wall: 1 },
+    tv: { n: "টিভি ও ট্রলি", sn: "টিভি", p: 30000, w: 4, h: 1.2, pref: "br", wall: 1 },
+    ctable: { n: "সেন্টার টেবিল", sn: "সেন্টার টেবিল", p: 6000, w: 3, h: 2, pref: "front", wall: 0 },
+    dine: { n: "ডাইনিং টেবিল (6 চেয়ার)", sn: "ডাইনিং", p: 25000, w: 6, h: 3.5, pref: "c", wall: 0 },
+    fc: { n: "ফল সিলিং", sn: "ফল সিলিং" }
+  };
+  const PLACE_ORDER = ["bed", "sofa", "ward", "dress", "tv", "ctable", "dine"];
+  function togItem(i, k, on) { const r = rooms2D[i]; if (!r) return; r.it = (r.it || []).filter(x => x !== k); if (on) r.it.push(k); calculateAll(); }
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  function placeItems(r, zones) {
+    const placed = [], miss = [], m = 0.7, its = r.it || [];
+    PLACE_ORDER.filter(k => its.includes(k)).forEach(k => {
+      const d = ITEMS[k]; let best = null, tg;
+      if (d.pref === "front") {
+        const so = placed.find(o => o.k === "sofa");
+        if (so) {
+          const g = [["T", so.y - r.y], ["B", r.y + r.h - so.y - so.h], ["L", so.x - r.x], ["R", r.x + r.w - so.x - so.w]].sort((a, b) => a[1] - b[1])[0][0];
+          tg = g === "T" ? [so.x + so.w / 2, so.y + so.h + 2] : g === "B" ? [so.x + so.w / 2, so.y - 2] : g === "L" ? [so.x + so.w + 2, so.y + so.h / 2] : [so.x - 2, so.y + so.h / 2];
+        } else tg = [r.x + r.w / 2, r.y + r.h / 2];
+      } else tg = { top: [r.x + r.w / 2, r.y], tl: [r.x, r.y], bl: [r.x, r.y + r.h], br: [r.x + r.w, r.y + r.h], c: [r.x + r.w / 2, r.y + r.h / 2] }[d.pref];
+      [[d.w, d.h], [d.h, d.w]].forEach(([w, h]) => {
+        for (let x = r.x + m; x + w <= r.x + r.w - m + 1e-6; x += 0.5)
+          for (let y = r.y + m; y + h <= r.y + r.h - m + 1e-6; y += 0.5) {
+            const b = { x, y, w, h };
+            if (placed.some(o => hit(b, o)) || zones.some(z => hit(b, z))) continue;
+            const gap = Math.min(x - r.x - m, r.x + r.w - m - x - w, y - r.y - m, r.y + r.h - m - y - h);
+            const sc = Math.hypot(x + w / 2 - tg[0], y + h / 2 - tg[1]) + (d.wall ? gap * 4 : 0) + (w !== d.w ? 3 : 0);
+            if (!best || sc < best.sc) best = { x, y, w, h, sc };
+          }
+      });
+      if (best) placed.push({ k, x: best.x, y: best.y, w: best.w, h: best.h }); else miss.push(k);
+    });
+    return { placed, miss };
+  }
+  function furnSVG(o, r, X, Y, s) {
+    const x = X(o.x), y = Y(o.y), w = o.w * s, h = o.h * s, f = r1;
+    const side = [["T", o.y - r.y], ["B", r.y + r.h - o.y - o.h], ["L", o.x - r.x], ["R", r.x + r.w - o.x - o.w]].sort((a, b) => a[1] - b[1])[0][0];
+    const R = (xx, yy, ww, hh, fill, ex) => `<rect x="${f(xx)}" y="${f(yy)}" width="${f(ww)}" height="${f(hh)}" fill="${fill}" stroke="#5d4037" stroke-width="0.9" ${ex || ""}/>`;
+    const bk = Math.min(w, h) * 0.28;
+    const strip = fill => side === "T" ? R(x, y, w, bk, fill) : side === "B" ? R(x, y + h - bk, w, bk, fill) : side === "L" ? R(x, y, bk, h, fill) : R(x + w - bk, y, bk, h, fill);
+    let g = "";
+    if (o.k === "bed") {
+      g += R(x, y, w, h, "#efe3cf", 'rx="3"');
+      const hor = side === "T" || side === "B", al = hor ? w : h, pl = al * 0.38, pt = (hor ? h : w) * 0.15, cs = (hor ? h : w) - pt - 2;
+      [al * 0.08, al * 0.54].forEach(a => { const c = (side === "T" || side === "L") ? 2 : cs; g += hor ? R(x + a, y + c, pl, pt, "#fff", 'rx="2"') : R(x + c, y + a, pt, pl, "#fff", 'rx="2"'); });
+    } else if (o.k === "ward") g += R(x, y, w, h, "#bcaaa4") + `<line x1="${f(w >= h ? x + w / 2 : x)}" y1="${f(w >= h ? y : y + h / 2)}" x2="${f(w >= h ? x + w / 2 : x + w)}" y2="${f(w >= h ? y + h : y + h / 2)}" stroke="#5d4037" stroke-width="0.8"/>`;
+    else if (o.k === "dress") g += R(x, y, w, h, "#d7ccc8") + strip("#a1887f");
+    else if (o.k === "sofa") g += R(x, y, w, h, "#b39ddb", 'rx="3"') + strip("#7e57c2");
+    else if (o.k === "tv") g += R(x, y, w, h, "#37474f");
+    else if (o.k === "ctable") g += `<ellipse cx="${f(x + w / 2)}" cy="${f(y + h / 2)}" rx="${f(w / 2)}" ry="${f(h / 2)}" fill="#d7ccc8" stroke="#5d4037" stroke-width="0.9"/>`;
+    else if (o.k === "dine") {
+      const hor = w >= h, ch = Math.min(w, h) * 0.2, al = hor ? w : h;
+      g += R(x + ch, y + ch, w - 2 * ch, h - 2 * ch, "#d7b899", 'rx="2"');
+      for (let i = 0; i < 3; i++) {
+        const a = (al - 2 * ch) * (0.2 + 0.3 * i) + ch;
+        [ch * 0.5, (hor ? h : w) - ch * 0.5].forEach(c => { g += `<circle cx="${f(hor ? x + a : x + c)}" cy="${f(hor ? y + c : y + a)}" r="${f(ch * 0.42)}" fill="#8d6e63"/>`; });
+      }
+    }
+    if (o.k !== "tv" && (w >= 34 || h >= 34)) g += `<text x="${f(x + w / 2)}" y="${f(y + h / 2 + 3)}" text-anchor="middle" font-size="9" class="pd-text">${ITEMS[o.k].sn}</text>`;
+    return g;
+  }
+  let lastPlan = null, T = null, night = false, showRoof = false, showLbl = true, rIdx = 0, tourT = null, t3;
+  function autoFurnish() {
+    let n = 0;
+    rooms2D.forEach(r => {
+      if ((r.it || []).length) return;
+      const set = [];
+      if (planKind(r.name) === "bed") set.push("bed", "ward", "dress");
+      if (/ড্রয়িং|ড্রইং|বসার|লিভিং|লবি/.test(r.name)) set.push("sofa", "ctable", "tv");
+      if (/ডাইনিং/.test(r.name)) set.push("dine");
+      if (set.length) { r.it = set; n++; }
+    });
+    renderRooms2D(); calculateAll();
+    toast(n ? "✨ " + n + "টি রুম সাজানো হয়েছে। চাইলে টিক বদলে নিন।" : "সাজানোর মতো খালি রুম পাওয়া যায়নি।");
+  }
+  function sched3D() { clearTimeout(t3); t3 = setTimeout(render3D, 220); }
+  function set3D(k) {
+    if (k === "night") { night = !night; $id("b-night").classList.toggle("active", night); }
+    else if (k === "roof") { showRoof = !showRoof; $id("b-roof").classList.toggle("active", showRoof); }
+    else if (k === "lbl") { showLbl = !showLbl; $id("b-lbl").classList.toggle("active", showLbl); }
+    else { stopTour(); if (T) { T.view = k; T.key = ""; } }
+    render3D();
+  }
+  function placeEye(r) {
+    const ex = r.x + r.w - Math.min(1.5, r.w * 0.2), ez = r.y + r.h - Math.min(1.5, r.h * 0.2);
+    T.eye.set(ex, 5.2, ez); T.az = Math.atan2(-(r.x + r.w / 2 - ex), -(r.y + r.h / 2 - ez)); T.ph = 1.5;
+  }
+  function updWalk() {
+    const ui = $id("walk-ui"), on = !!(T && T.view === "inside" && lastPlan);
+    ui.classList.toggle("hidden", !on); if (!on) return;
+    const r = lastPlan.rects[rIdx] || lastPlan.rects[0], names = (r.it || []).map(k => ITEMS[k].n);
+    $id("walk-items").innerHTML = "<b>" + esc(r.name) + "</b> (" + (rIdx + 1) + "/" + lastPlan.rects.length + ") · " + ft(r.w) + "×" + ft(r.h) + " ফিট<br>" +
+      (names.length ? "এই রুমে আছে: " + esc(names.join(", ")) : "এই রুমে কিছু বসানো হয়নি (ধাপ 3 থেকে টিক দিন)");
+  }
+  function goRoom(d) {
+    if (!T || !T.inside || !lastPlan) return;
+    const n = lastPlan.rects.length; rIdx = (rIdx + d + n) % n;
+    placeEye(lastPlan.rects[rIdx]); updWalk(); cam3D();
+  }
+  function walk(dir) {
+    if (!T || !T.inside || !lastPlan) return;
+    const r = lastPlan.rects[rIdx] || lastPlan.rects[0], m = 0.9;
+    const nx = T.eye.x + dir * 2 * -Math.sin(T.az), nz = T.eye.z + dir * 2 * -Math.cos(T.az);
+    if (nx > r.x + m && nx < r.x + r.w - m) T.eye.x = nx;
+    if (nz > r.y + m && nz < r.y + r.h - m) T.eye.z = nz;
+    cam3D();
+  }
+  function turn(a) { if (T) { T.az += a; cam3D(); } }
+  function stopTour() { clearInterval(tourT); tourT = null; const b = $id("b-tour"); if (b) b.textContent = "▶ অটো ট্যুর"; }
+  function toggleTour() {
+    if (tourT) { stopTour(); return; }
+    let k = 0; $id("b-tour").textContent = "⏸ ট্যুর থামান";
+    tourT = setInterval(() => { if (!T || !T.inside) { stopTour(); return; } T.az -= 0.012; if (++k % 170 === 0) goRoom(1); else cam3D(); }, 40);
+  }
+  function glow3D() {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+    const x = cv.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,235,190,1)"); g.addColorStop(0.35, "rgba(255,200,120,0.45)"); g.addColorStop(1, "rgba(255,180,90,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  function init3D() {
+    const box = $id("v3d");
+    if (typeof THREE === "undefined") { box.innerHTML = '<div class="plan-empty">3D দেখতে ইন্টারনেট লাগবে। সংযোগ দেখে পেজ আবার খুলুন।</div>'; return false; }
+    try {
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      const cv = renderer.domElement; cv.style.cssText = "display:block;width:100%;touch-action:none";
+      box.innerHTML = ""; box.appendChild(cv);
+      T = { renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(45, 1, 0.2, 1500), az: 0.6, ph: 0.85, R: 60, tgt: new THREE.Vector3(), eye: new THREE.Vector3(), key: "", view: "iso", inside: false };
+      const P = new Map(); let pd = 0;
+      const pinch = () => { const a = [...P.values()]; return a.length < 2 ? 0 : Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); };
+      const zoom = f => { if (T.inside) { T.camera.fov = Math.max(30, Math.min(90, T.camera.fov * f)); T.camera.updateProjectionMatrix(); } else T.R = Math.max(8, Math.min(500, T.R * f)); };
+      cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); pd = pinch(); });
+      cv.addEventListener("pointermove", e => {
+        const p = P.get(e.pointerId); if (!p) return;
+        const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size === 1) { T.az -= dx * 0.008; T.ph = Math.max(T.inside ? 0.4 : 0.03, Math.min(T.inside ? 2.6 : 1.5, T.ph - dy * 0.006 * (T.inside ? -1 : 1))); }
+        else { const d = pinch(); if (pd && d) zoom(pd / d); pd = d; }
+        cam3D();
+      });
+      const up = e => { P.delete(e.pointerId); pd = 0; };
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      cv.addEventListener("wheel", e => { e.preventDefault(); zoom(1 + e.deltaY * 0.001); cam3D(); }, { passive: false });
+      return true;
+    } catch (e) { T = null; box.innerHTML = '<div class="plan-empty">এই ব্রাউজারে 3D চালু করা গেল না।</div>'; return false; }
+  }
+  function cam3D() {
+    const c = T.camera, d = new THREE.Vector3(Math.sin(T.ph) * Math.sin(T.az), Math.cos(T.ph), Math.sin(T.ph) * Math.cos(T.az));
+    if (T.inside) { c.position.copy(T.eye); c.lookAt(T.eye.clone().sub(d)); }
+    else { c.position.copy(T.tgt).addScaledVector(d, T.R); c.lookAt(T.tgt); }
+    T.renderer.render(T.scene, c);
+  }
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const M3 = (c, op, mt, rg) => new THREE.MeshStandardMaterial({ color: c, roughness: rg == null ? 0.85 : rg, metalness: mt || 0, transparent: !!op, opacity: op || 1 });
+  function box3(grp, w, h, d, x, y, z, c, op, ed, mt) {
+    const geo = new THREE.BoxGeometry(w, h, d), m = new THREE.Mesh(geo, M3(c, op, mt, mt ? 0.4 : 0.85));
+    m.position.set(x, y + h / 2, z); m.castShadow = !op; m.receiveShadow = true; grp.add(m);
+    if (ed) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: "#37474f", transparent: true, opacity: 0.4 })));
+    return m;
+  }
+  function sprite3D(text, col, sz, bg) {
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), fs = 44, fnt = "700 " + fs + "px 'Hind Siliguri', sans-serif";
+    ctx.font = fnt; cv.width = Math.ceil(ctx.measureText(text).width) + 28; cv.height = fs + 22;
+    ctx.font = fnt; if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.fillStyle = col; ctx.textBaseline = "middle"; ctx.fillText(text, 14, cv.height / 2 + 2);
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+    sp.scale.set(sz * cv.width / cv.height, sz, 1); sp.renderOrder = 10; return sp;
+  }
+  function dim3D(sc, a, b, off, label, col, sz) {
+    const p1 = [a[0] + off[0], a[1] + off[1], a[2] + off[2]], p2 = [b[0] + off[0], b[1] + off[1], b[2] + off[2]];
+    const pts = [a, p1, b, p2, p1, p2].map(p => V3(p[0], p[1], p[2]));
+    sc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col })));
+    [p1, p2].forEach(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(sz * 0.14, 8, 6), new THREE.MeshBasicMaterial({ color: col })); m.position.set(p[0], p[1], p[2]); sc.add(m); });
+    const sp = sprite3D(label, "#b71c1c", sz, "rgba(255,255,255,0.85)");
+    sp.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2 + sz * 0.8, (p1[2] + p2[2]) / 2); sc.add(sp);
+  }
+  function wall3(sc, r, side, ops, H, th, col) {
+    const hor = side === "N" || side === "S", L = hor ? r.w : r.h;
+    const x0 = hor ? r.x : (side === "W" ? r.x : r.x + r.w), z0 = hor ? (side === "N" ? r.y : r.y + r.h) : r.y;
+    const nrm = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[side], u = hor ? [1, 0] : [0, 1];
+    const grill = document.getElementById("optGrill").checked;
+    const seg = (a1, a2, y1, y2, c, op, tk, mt) => {
+      if (a2 - a1 < 0.02 || y2 - y1 < 0.02) return;
+      const len = a2 - a1, mid = (a1 + a2) / 2, t = th * (tk || (op ? 0.25 : 1)), ed = !op && !tk;
+      if (hor) box3(sc, len, y2 - y1, t, x0 + mid, y1, z0, c || col, op, ed, mt);
+      else box3(sc, t, y2 - y1, len, x0, y1, z0 + mid, c || col, op, ed, mt);
+    };
+    const list = ops.map(o => Object.assign({}, o, { c: Math.max(o.ow / 2 + 0.6, Math.min(L - o.ow / 2 - 0.6, o.c)) })).sort((a, b) => a.c - b.c);
+    let cur = 0;
+    list.forEach(o => {
+      const a1 = o.c - o.ow / 2, a2 = o.c + o.ow / 2, FR = "#4e342e";
+      seg(cur, a1, 0, H);
+      if (o.type === "D") {
+        const dh = Math.min(H - 0.5, num("doorH", 7));
+        seg(a1, a2, dh, H); seg(a1, a1 + 0.25, 0, dh, FR, 0, 0.75); seg(a2 - 0.25, a2, 0, dh, FR, 0, 0.75); seg(a1, a2, dh - 0.25, dh, FR, 0, 0.75);
+        const len = o.ow - 0.5, ang = 70 * Math.PI / 180, dx = u[0] * Math.cos(ang) + nrm[0] * Math.sin(ang), dz = u[1] * Math.cos(ang) + nrm[1] * Math.sin(ang);
+        const hx = x0 + (hor ? a1 + 0.25 : 0), hz = z0 + (hor ? 0 : a1 + 0.25);
+        const lf = box3(sc, len, dh - 0.3, 0.16, hx + dx * len / 2, 0, hz + dz * len / 2, o.main ? "#7b4a1e" : "#9c6b3a");
+        lf.rotation.y = Math.atan2(-dz, dx);
+      } else {
+        const sy = 2.8, wh = Math.min(H - sy - 0.4, num("winH", 4)), m2 = (a1 + a2) / 2, F = "#eceff1";
+        seg(a1, a2, 0, sy); seg(a1, a2, sy + wh, H); seg(a1, a2, sy, sy + wh, "#90caf9", 0.4);
+        seg(a1, a1 + 0.2, sy, sy + wh, F, 0, 0.6, 0.5); seg(a2 - 0.2, a2, sy, sy + wh, F, 0, 0.6, 0.5);
+        seg(a1, a2, sy, sy + 0.2, F, 0, 0.6, 0.5); seg(a1, a2, sy + wh - 0.2, sy + wh, F, 0, 0.6, 0.5); seg(m2 - 0.07, m2 + 0.07, sy, sy + wh, F, 0, 0.6, 0.5);
+        seg(a1 - 0.15, a2 + 0.15, sy - 0.2, sy, "#cfd8dc", 0, 1.3);
+        if (grill) for (let g = a1 + 0.4; g < a2 - 0.2; g += 0.55) seg(g - 0.03, g + 0.03, sy, sy + wh, "#263238", 0, 0.4, 0.6);
+      }
+      cur = a2;
+    });
+    seg(cur, L, 0, H);
+  }
+  function furn3D(o, r) {
+    const side = [["T", o.y - r.y], ["B", r.y + r.h - o.y - o.h], ["L", o.x - r.x], ["R", r.x + r.w - o.x - o.w]].sort((a, b) => a[1] - b[1])[0][0];
+    const tb = side === "T" || side === "B", lw = tb ? o.w : o.h, ld = tb ? o.h : o.w;
+    const g = new THREE.Group(), B = (w, h, d, x, y, z, c) => box3(g, w, h, d, x, y, z, c), bz = -ld / 2;
+    if (o.k === "bed") {
+      B(lw, 1.4, ld, 0, 0, 0, "#8d6e63"); B(lw * 0.96, 0.8, ld * 0.9, 0, 1.4, ld * 0.04, "#f5efe6"); B(lw, 3.2, 0.35, 0, 0, bz + 0.17, "#6d4c41");
+      B(lw * 0.36, 0.4, 1.1, -lw * 0.22, 2.2, bz + 1.2, "#ffffff"); B(lw * 0.36, 0.4, 1.1, lw * 0.22, 2.2, bz + 1.2, "#ffffff"); B(lw * 0.96, 0.15, ld * 0.55, 0, 2.2, ld * 0.2, "#90caf9");
+    } else if (o.k === "ward") { B(lw, 6.5, ld, 0, 0, 0, "#a1887f"); B(0.08, 6.2, 0.06, 0, 0.15, ld / 2, "#5d4037"); }
+    else if (o.k === "dress") { B(lw, 2.5, ld, 0, 0, 0, "#d7ccc8"); B(lw * 0.7, 2.6, 0.1, 0, 2.5, bz + 0.1, "#b3e5fc"); }
+    else if (o.k === "sofa") { B(lw, 1.3, ld, 0, 0, 0, "#7e57c2"); B(lw, 2.6, 0.8, 0, 1.3, bz + 0.4, "#673ab7"); B(0.7, 2, ld, -(lw / 2 - 0.35), 0, 0, "#5e35b1"); B(0.7, 2, ld, lw / 2 - 0.35, 0, 0, "#5e35b1"); }
+    else if (o.k === "tv") { B(lw, 1.4, ld, 0, 0, 0, "#6d4c41"); B(lw * 0.9, 2.2, 0.15, 0, 1.4, 0, "#1a1a1a"); }
+    else if (o.k === "ctable") { B(lw, 0.2, ld, 0, 1.3, 0, "#8d6e63"); B(0.3, 1.3, 0.3, 0, 0, 0, "#6d4c41"); }
+    else if (o.k === "dine") {
+      B(lw * 0.8, 0.2, ld * 0.8, 0, 2.4, 0, "#a1887f"); B(0.3, 2.4, 0.3, 0, 0, 0, "#6d4c41");
+      for (let i = 0; i < 3; i++) [-1, 1].forEach(sg => {
+        const a = (i - 1) * 0.3;
+        if (lw >= ld) B(0.9, 1.6, 0.9, lw * a, 0, sg * ld * 0.42, "#6d4c41"); else B(0.9, 1.6, 0.9, sg * lw * 0.42, 0, ld * a, "#6d4c41");
+      });
+    }
+    g.position.set(o.x + o.w / 2, 0, o.y + o.h / 2);
+    g.rotation.y = side === "B" ? Math.PI : side === "L" ? Math.PI / 2 : side === "R" ? -Math.PI / 2 : 0;
+    return g;
+  }
+  function roof3(sc, x, z, w, d, H, th, wallCol, type) {
+    const g = new THREE.Group(), ridgeX = w >= d, Lr = ridgeX ? w : d, D = ridgeX ? d : w, ov = 1.5;
+    if (type === "rcc") {
+      box3(g, Lr + 1, 0.45, D + 1, 0, 0, 0, "#b9bcc0");
+      if (document.getElementById("optParapet").checked) {
+        box3(g, Lr + 1, 3, 0.4, 0, 0.45, -(D + 1) / 2 + 0.2, "#d9d3c7"); box3(g, Lr + 1, 3, 0.4, 0, 0.45, (D + 1) / 2 - 0.2, "#d9d3c7");
+        box3(g, 0.4, 3, D + 1, -(Lr + 1) / 2 + 0.2, 0.45, 0, "#d9d3c7"); box3(g, 0.4, 3, D + 1, (Lr + 1) / 2 - 0.2, 0.45, 0, "#d9d3c7");
+      }
+    } else {
+      const rise = D * 0.2, al = Math.atan(rise / (D / 2)), sl = (D / 2 + ov) / Math.cos(al), dc = (D / 2 + ov) / 2, yc = rise - Math.tan(al) * dc + 0.15;
+      [1, -1].forEach(sg => {
+        const m = box3(g, Lr + 2 * ov, 0.18, sl, 0, yc, sg * dc, "#7f8e96", 0, 0, 0.6); m.rotation.x = sg > 0 ? al : -al;
+        for (let xx = -Lr / 2 + 1; xx <= Lr / 2; xx += 4) { const rf = box3(g, 0.22, 0.22, sl - ov, xx, yc - 0.3, sg * (dc - ov / 2), "#6d4c41"); rf.rotation.x = sg > 0 ? al : -al; }
+      });
+      box3(g, Lr + 2 * ov, 0.25, 0.5, 0, rise + 0.05, 0, "#546e7a", 0, 0, 0.6);
+      for (let xx = -Lr / 2 + 1; xx <= Lr / 2; xx += 4) box3(g, 0.25, 0.3, D, xx, 0, 0, "#6d4c41");
+      const sh = new THREE.Shape(); sh.moveTo(-D / 2, 0); sh.lineTo(D / 2, 0); sh.lineTo(0, rise); sh.lineTo(-D / 2, 0);
+      [-1, 1].forEach(sg => {
+        const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }), M3(wallCol));
+        mesh.rotation.y = Math.PI / 2; mesh.position.set(sg > 0 ? Lr / 2 - th : -Lr / 2, 0, 0); mesh.castShadow = true; g.add(mesh);
+      });
+    }
+    g.position.set(x + w / 2, H, z + d / 2); if (!ridgeX) g.rotation.y = Math.PI / 2;
+    sc.add(g);
+  }
+  function render3D() {
+    if (!T && !init3D()) return;
+    const sc = T.scene;
+    sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    sc.clear();
+    const bx = $id("v3d"), w = bx.clientWidth || 340, h = Math.round(Math.min(520, w * 0.95)), info = $id("v3d-info");
+    T.renderer.setSize(w, h); T.camera.aspect = w / h; T.camera.updateProjectionMatrix();
+    const Lp = lastPlan; if (!Lp) { T.renderer.render(sc, T.camera); info.textContent = ""; return; }
+    const type = document.querySelector('input[name="houseType"]:checked').value;
+    const H = num("wallHeight", 9), th = Lp.brick ? 0.5 : 0.22, wallCol = Lp.brick ? "#f1ebe0" : "#8fa1a9";
+    const mx = Math.max(Lp.totalW, Lp.totalH), ext = mx + 20, ml = Math.max(1.4, ext / 22), cxm = Lp.totalW / 2, czm = Lp.totalH / 2;
+    const showL = showLbl && T.view !== "inside", ins = T.view === "inside", glowTex = glow3D(); let fanLeft = num("fanCount", 0);
+    const fanOn = document.getElementById("optFan").checked;
+    T.renderer.toneMappingExposure = ins ? 1.3 : 1.15;
+    sc.background = new THREE.Color(night ? "#0b1220" : "#cfe6f5");
+    const gnd = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), M3(night ? "#2d4a33" : "#a5c79a"));
+    gnd.rotation.x = -Math.PI / 2; gnd.position.set(cxm, -0.82, czm); gnd.receiveShadow = true; sc.add(gnd);
+    const grid = new THREE.GridHelper(400, 40, night ? "#3b5a40" : "#7fa070", night ? "#35503a" : "#93b585"); grid.position.set(cxm, -0.8, czm); sc.add(grid);
+    sc.add(new THREE.HemisphereLight(night ? "#6b7fb5" : "#ffffff", "#7a8a6a", night ? (ins ? 0.32 : 0.25) : (ins ? 1.05 : 0.9)));
+    if (ins) sc.add(new THREE.AmbientLight(night ? "#ffd9b0" : "#fff3e0", night ? 0.3 : 0.32));
+    const sun = new THREE.DirectionalLight("#fff4e0", night ? 0.06 : 0.8);
+    sun.position.set(cxm + 30, 70, czm + 40); sun.target.position.set(cxm, 0, czm); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const sh = sun.shadow.camera; sh.left = -ext; sh.right = ext; sh.top = ext; sh.bottom = -ext; sh.near = 1; sh.far = 300;
+    sc.add(sun); sc.add(sun.target);
+    const tint = { wet: "#cfe3f5", kit: "#f6dfbc", bed: "#cfe8d3", liv: "#e0d6f0", gen: "#e6ece8" };
+    Lp.rects.forEach((r, idx) => {
+      box3(sc, r.w + 1.2, 0.5, r.h + 1.2, r.x + r.w / 2, -0.8, r.y + r.h / 2, "#b8b4aa", 0, 1);
+      box3(sc, r.w, 0.3, r.h, r.x + r.w / 2, -0.3, r.y + r.h / 2, tint[planKind(r.name)], 0, 0, 0.12);
+      const gp = []; for (let a = 2; a < r.w; a += 2) gp.push(V3(r.x + a, 0.02, r.y), V3(r.x + a, 0.02, r.y + r.h)); for (let b = 2; b < r.h; b += 2) gp.push(V3(r.x, 0.02, r.y + b), V3(r.x + r.w, 0.02, r.y + b));
+      sc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5 })));
+      ["N", "S", "W", "E"].forEach(side => {
+        let ops = Lp.lay.ops.filter(o => o.i === idx && o.side === side);
+        if (side === "W" && idx > 0) ops = ops.concat(Lp.lay.ops.filter(o => o.i === idx - 1 && o.side === "E"));
+        wall3(sc, r, side, ops, H, th, wallCol);
+      });
+    });
+    let frontZ = Lp.rects[0].y + Lp.rects[0].h;
+    if (Lp.vW > 0) {
+      frontZ = Lp.mWid + Lp.vW;
+      box3(sc, Lp.mLen + 1.2, 0.5, Lp.vW + 1.2, Lp.mLen / 2, -0.8, Lp.mWid + Lp.vW / 2, "#b8b4aa", 0, 1);
+      box3(sc, Lp.mLen, 0.3, Lp.vW, Lp.mLen / 2, -0.3, Lp.mWid + Lp.vW / 2, "#cfd8dc");
+      const n = Math.max(1, Math.ceil(Lp.mLen / 9));
+      for (let i = 0; i <= n; i++) box3(sc, 0.5, H, 0.5, i * Lp.mLen / n, 0, Lp.mWid + Lp.vW - 0.25, "#d7ccc8", 0, 1);
+    }
+    const mo = Lp.lay.ops.find(o => o.main), sx = mo ? Lp.rects[mo.i].x + mo.c : cxm;
+    box3(sc, 6, 0.4, 1.4, sx, -0.4, frontZ + 1.4, "#b8b4aa", 0, 1); box3(sc, 7, 0.35, 2.6, sx, -0.75, frontZ + 1.9, "#a8a499", 0, 1);
+    Lp.furn.forEach(f => sc.add(furn3D(f.o, f.r)));
+    let nl = 0;
+    Lp.rects.forEach(r => {
+      const cx = r.x + r.w / 2, cz = r.y + r.h / 2;
+      if ((r.it || []).includes("fc") && r.w > 3 && r.h > 3) {
+        box3(sc, r.w - 2, 0.12, r.h - 2, cx, H - 0.6, cz, "#f3e5f5", 0.4);
+        [[r.w - 2, 0.18, cx, r.y + 1.05], [r.w - 2, 0.18, cx, r.y + r.h - 1.05], [0.18, r.h - 2, r.x + 1.05, cz], [0.18, r.h - 2, r.x + r.w - 1.05, cz]].forEach(q => {
+          const e = box3(sc, q[0], 0.1, q[1], q[2], H - 0.78, q[3], "#fff1cf"); e.material.emissive = new THREE.Color("#ffd9a0"); e.material.emissiveIntensity = night ? 1.3 : 0.7; e.castShadow = false;
+        });
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 12), new THREE.MeshBasicMaterial({ color: "#fff6c8" })); d.position.set(cx + q[0] * r.w / 4, H - 0.68, cz + q[1] * r.h / 4); sc.add(d); });
+      }
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: "#fff3c4" }));
+      bulb.position.set(cx, H - 1.1, cz); sc.add(bulb);
+      const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: "#ffd89a", transparent: true, opacity: night ? 0.95 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+      gs.scale.set(ml * 3.2, ml * 3.2, 1); gs.position.set(cx, H - 1.1, cz); sc.add(gs);
+      if (nl++ < 10) {
+        const pl = new THREE.PointLight("#ffcf8a", (night ? 1.8 : 0.6) * (ins ? 1.4 : 1) * ((r.it || []).includes("fc") ? 1.2 : 1), Math.max(r.w, r.h) * 2.6, 1.3);
+        pl.position.set(cx, H - 1.2, cz);
+        if (ins && Lp.rects[rIdx] === r) { pl.castShadow = true; pl.shadow.mapSize.set(512, 512); pl.shadow.bias = -0.003; }
+        sc.add(pl);
+      }
+      if (fanOn && fanLeft-- > 0) {
+        box3(sc, 0.12, 0.5, 0.12, cx, H - 1.0, cz, "#90a4ae"); box3(sc, 0.55, 0.25, 0.55, cx, H - 1.55, cz, "#cfd8dc");
+        for (let i = 0; i < 3; i++) { const th2 = i * 2.094, bl = box3(sc, 2.6, 0.05, 0.45, cx + Math.cos(th2) * 1.5, H - 1.5, cz + Math.sin(th2) * 1.5, "#eceff1"); bl.rotation.y = -th2; }
+      }
+      if (showL) { const sp = sprite3D(r.name + " " + ft(r.w) + "×" + ft(r.h), "#1b3a1f", ml * 0.8, "rgba(255,255,255,0.78)"); sp.position.set(cx, 0.9, cz); sc.add(sp); }
+    });
+    if (showRoof) {
+      const mainD = Lp.mWid + Lp.vW, wing = Lp.rects.find(r => r.kind === "wing");
+      roof3(sc, 0, 0, Lp.mLen, mainD, H, th, wallCol, type);
+      if (wing) roof3(sc, wing.x, wing.y, wing.w, wing.h, H, th, wallCol, type);
+    }
+    if (showL) {
+      const dc = "#b71c1c";
+      dim3D(sc, [0, 0, Lp.totalH], [Lp.totalW, 0, Lp.totalH], [0, 0, 3.5 + 2], ft(Lp.totalW) + " ফিট", dc, ml);
+      dim3D(sc, [0, 0, 0], [0, 0, Lp.totalH], [-3.5, 0, 0], ft(Lp.totalH) + " ফিট", dc, ml);
+      dim3D(sc, [0, 0, 0], [0, H, 0], [-3.5, 0, -2], "উচ্চতা " + ft(H) + " ফিট", dc, ml);
+      const fs = sprite3D("▼ সামনের দিক (রাস্তা)", "#37474f", ml * 0.85, "rgba(255,255,255,0.7)"); fs.position.set(cxm, 0.5, Lp.totalH + 9); sc.add(fs);
+    }
+    const key = mx + "x" + Lp.totalW + "x" + Lp.totalH + T.view;
+    if (T.key !== key) {
+      T.key = key; T.inside = T.view === "inside"; T.camera.fov = T.inside ? 72 : 45; T.camera.updateProjectionMatrix();
+      T.tgt.set(cxm, H / 3, czm);
+      if (T.view === "top") { T.az = 0; T.ph = 0.03; T.R = mx * 1.45 + 14; }
+      else if (T.view === "front") { T.az = 0; T.ph = 1.42; T.R = mx * 1.3 + 14; }
+      else if (T.view === "inside") { rIdx = Math.max(0, Lp.rects.findIndex(r => (r.it || []).length)); placeEye(Lp.rects[rIdx]); }
+      else { T.az = 0.6; T.ph = 0.85; T.R = mx * 1.15 + 14; }
+    }
+    const area = Lp.rects.reduce((a, r) => a + r.w * r.h, 0);
+    info.textContent = "📐 ঘর " + fmt(area) + " বর্গফুট · দেয়ালের উচ্চতা " + ft(H) + " ফিট · দেয়াল " + (Lp.brick ? "ইটের" : "টিনের") + " · দরজা " + Lp.lay.doorsPlaced + " · জানালা " + Lp.lay.winsPlaced + " · " + (type === "rcc" ? "আরসিসি ঢালাই ছাদ" : "দোচালা টিনের চাল");
+    updWalk();
+    cam3D();
+  }
+  const DW = () => num("doorW", 3), WW = () => num("winW", 4);
+  function presetSize(k) { const v = $id(k + "Preset").value; if (v !== "c") { const p = v.split(","); $id(k + "W").value = p[0]; $id(k + "H").value = p[1]; } calculateAll(); }
+  function sizeInput(k) { $id(k + "Preset").value = "c"; calculateAll(); }
+
+  function openAuth() { $id("auth-screen").classList.remove("hidden"); }
+  function closeAuth() { $id("auth-screen").classList.add("hidden"); }
+  function setAuthUI(user) {
+    $id("active-user-email").textContent = user ? (user.email || "") : "অতিথি (লগইন ছাড়া)";
+    $id("btn-login-open").classList.toggle("hidden", !!user);
+    $id("btn-logout").classList.toggle("hidden", !user);
+    if (user) closeAuth();
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $id("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true, () => false);
+    }
+    return Promise.resolve(false);
+  }
+
+  function togglePassword() {
+    const inp = document.getElementById("login-pass");
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  function applyRegion() {
+    const reg = document.querySelector('input[name="region"]:checked').value;
+    const presets = {
+      general: { brick: 13, cement: 550, sand: 45, rod: 92, tin: 75, angle: 105, door: 8500, win: 6500, khoa: 95 },
+      ctg:     { brick: 14, cement: 565, sand: 42, rod: 93, tin: 78, angle: 106, door: 9000, win: 6800, khoa: 105 },
+      dhaka:   { brick: 14.5, cement: 570, sand: 52, rod: 94, tin: 78, angle: 108, door: 9500, win: 7200, khoa: 110 },
+      rural:   { brick: 11.5, cement: 535, sand: 38, rod: 90, tin: 72, angle: 102, door: 7500, win: 5800, khoa: 88 }
+    };
+    const p = presets[reg];
+    document.getElementById("rateBrick").value = p.brick;
+    document.getElementById("rateCement").value = p.cement;
+    document.getElementById("rateSand").value = p.sand;
+    document.getElementById("rateRod").value = p.rod;
+    document.getElementById("rateTin").value = p.tin;
+    document.getElementById("rateAngle").value = p.angle;
+    document.getElementById("rateDoor").value = p.door;
+    document.getElementById("rateWin").value = p.win;
+    document.getElementById("rateKhoa").value = p.khoa;
+    calculateAll();
+  }
+
+  function toggleLShape() {
+    const shape = document.querySelector('input[name="shape"]:checked').value;
+    document.getElementById("l-shape-box").classList.toggle("hidden", shape !== "lshape");
+    calculateAll();
+  }
+
+  // ===================== রুম এডিটর ও 2D নকশা =====================
+  function renderRooms2D() {
+    const list = $id("rooms-list");
+    list.innerHTML = `<div class="room-head"><span>রুমের নাম</span><span>লম্বা (ফিট)</span><span>চওড়া (ফিট)</span><span></span></div>` +
+      rooms2D.map((r, i) => `<div class="room-row">
+        <input type="text" maxlength="24" value="${esc(r.name)}" aria-label="রুম ${i + 1} এর নাম" oninput="updRoom2D(${i},'name',this.value)">
+        <input type="number" inputmode="decimal" min="1" max="200" value="${r.len}" aria-label="রুম ${i + 1} এর দৈর্ঘ্য" oninput="updRoom2D(${i},'len',this.value)">
+        <input type="number" inputmode="decimal" min="1" max="200" value="${r.wid}" aria-label="রুম ${i + 1} এর প্রস্থ" oninput="updRoom2D(${i},'wid',this.value)">
+        <button type="button" class="btn btn-danger" style="padding:8px 0;" onclick="removeRoom2D(${i})" aria-label="রুম ${i + 1} মুছুন">✕</button>
+      </div><div class="room-items">${[...PLACE_ORDER, "fc"].map(k => `<label class="room-chip"><input type="checkbox" ${(r.it || []).includes(k) ? "checked" : ""} onchange="togItem(${i},'${k}',this.checked)"> ${ITEMS[k].sn}</label>`).join("")}</div>`).join("");
+    renderPlan();
+  }
+
+  function updRoom2D(i, key, val) {
+    const r = rooms2D[i];
+    if (!r) return;
+    if (key === "name") r.name = String(val).slice(0, 24);
+    else { const n = +val; if (!(n > 0)) return; r[key] = Math.min(200, n); }
+    calculateAll();
+  }
+
+  function addRoom2D() {
+    if (rooms2D.length >= 20) { toast("সর্বোচ্চ 20টি রুম যোগ করা যাবে।"); return; }
+    rooms2D.push({ name: "নতুন রুম " + (rooms2D.length + 1), len: 12, wid: 10 });
+    renderRooms2D();
+    calculateAll();
+  }
+
+  function removeRoom2D(idx) {
+    rooms2D.splice(idx, 1);
+    renderRooms2D();
+    calculateAll();
+  }
+
+  function updatePlanChip() {
+    const on = $id("use2DLayout").checked;
+    $id("plan-chip").textContent = on ? "✅ হিসাবে ধরা হচ্ছে" : "👁 শুধু দেখার জন্য";
+  }
+
+  const PLAN_W = 640, PLAN_ML = 86, PLAN_MR = 64;
+  const FLOOR_TINT = { wet: "#e6f0fa", kit: "#fdf1e0", bed: "#eaf4ec", liv: "#f1ecf8", gen: "#f3f6f4" };
+  function planKind(name) {
+    if (/টয়লেট|বাথ|ওয়াশ|শৌচ/.test(name)) return "wet";
+    if (/কিচেন|রান্না/.test(name)) return "kit";
+    if (/বেড|শোব|গেস্ট|মাস্টার/.test(name)) return "bed";
+    if (/ড্রয়িং|ড্রইং|ডাইনিং|বসার|লিভিং|লবি/.test(name)) return "liv";
+    return "gen";
+  }
+
+  // side: N=পেছনের দেয়াল, S=সামনের দেয়াল, W=বাঁ, E=ডান; p=দেয়ালের শুরু, u=দেয়াল বরাবর দিক, n=ঘরের ভেতরের দিক
+  function wallInfo(r, side) {
+    if (side === "N") return { p: [r.x, r.y], u: [1, 0], n: [0, 1], len: r.w };
+    if (side === "S") return { p: [r.x, r.y + r.h], u: [1, 0], n: [0, -1], len: r.w };
+    if (side === "W") return { p: [r.x, r.y], u: [0, 1], n: [1, 0], len: r.h };
+    return { p: [r.x + r.w, r.y], u: [0, 1], n: [-1, 0], len: r.h };
+  }
+
+  function layoutOpenings(rects, doors, wins, mWid, vW) {
+    const ops = [];
+    const clash = o => ops.some(p => p.i === o.i && p.side === o.side && Math.abs(p.c - o.c) < (p.ow + o.ow) / 2 + 0.6);
+    const roomIdx = rects.map((r, i) => i).filter(i => rects[i].kind === "room");
+    let entry = roomIdx.find(i => /ড্রয়িং|ড্রইং|বসার|লিভিং|ডাইনিং|লবি/.test(rects[i].name));
+    if (entry === undefined) entry = roomIdx[0];
+    const order = [];
+    if (entry !== undefined) order.push(entry);
+    roomIdx.forEach(i => { if (i !== entry) order.push(i); });
+    rects.forEach((r, i) => { if (r.kind === "wing") order.push(i); });
+
+    let doorsLeft = doors, frontDoorRooms = 0;
+    order.forEach((i, k) => {
+      if (doorsLeft <= 0) return;
+      const r = rects[i];
+      if (r.kind === "wing") {
+        let c = mWid + vW / 2;
+        if (c < 2.5 || c > r.h - 2.5) c = r.h * 0.7;
+        ops.push({ i, side: "W", c, type: "D", ow: Math.min(DW(), r.h * 0.5), main: false });
+      } else {
+        ops.push({ i, side: "S", c: r.w / 2, type: "D", ow: Math.min(DW(), r.w * 0.5), main: i === entry && k === 0 });
+        frontDoorRooms++;
+      }
+      doorsLeft--;
+    });
+    for (let k = 0; k < rects.length - 1 && doorsLeft > 0; k++) {
+      const h = Math.min(rects[k].h, rects[k + 1].h);
+      const o = { i: k, side: "E", c: h * 0.5, type: "D", ow: Math.min(DW(), h * 0.5), main: false };
+      if (!clash(o)) { ops.push(o); doorsLeft--; }
+    }
+    const doorsPlaced = doors - doorsLeft;
+
+    const slots = [];
+    rects.forEach((r, i) => slots.push({ i, side: "N", c: r.w / 2 }));
+    slots.push({ i: 0, side: "W", c: rects[0].h / 2 });
+    slots.push({ i: rects.length - 1, side: "E", c: rects[rects.length - 1].h / 2 });
+    rects.forEach((r, i) => { if (r.kind === "wing") slots.push({ i, side: "S", c: r.w / 2 }); });
+    rects.forEach((r, i) => { if (r.kind === "room" && r.w >= 14) slots.push({ i, side: "S", c: r.w * 0.2 }); });
+    rects.forEach((r, i) => { if (r.w >= 16) slots.push({ i, side: "N", c: r.w * 0.2 }); });
+    let winsLeft = wins;
+    for (const sl of slots) {
+      if (winsLeft <= 0) break;
+      const len = wallInfo(rects[sl.i], sl.side).len;
+      const o = { i: sl.i, side: sl.side, c: sl.c, type: "W", ow: Math.min(WW(), Math.max(1.5, len * 0.5)), main: false };
+      if (!clash(o)) { ops.push(o); winsLeft--; }
+    }
+    return { ops, doorsPlaced, winsPlaced: wins - winsLeft, frontDoorRooms, roomCount: roomIdx.length };
+  }
+
+  function openingSVG(op, r, s, t, X, Y) {
+    const wi = wallInfo(r, op.side);
+    const c = Math.max(op.ow / 2 + 0.6, Math.min(wi.len - op.ow / 2 - 0.6, op.c));
+    const P = [X(wi.p[0] + wi.u[0] * c), Y(wi.p[1] + wi.u[1] * c)];
+    const U = wi.u, Nv = wi.n, hw = op.ow * s / 2, q = t / 2 + 1.2;
+    const pt = (a, b) => [P[0] + U[0] * a + Nv[0] * b, P[1] + U[1] * a + Nv[1] * b];
+    const f = p => `${r1(p[0])},${r1(p[1])}`;
+    const ln = (a, b, cls) => `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" class="${cls}"/>`;
+    let o = `<polygon points="${f(pt(-hw, -q))} ${f(pt(hw, -q))} ${f(pt(hw, q))} ${f(pt(-hw, q))}" fill="#fff"/>`;
+    if (op.type === "D") {
+      const H = pt(-hw, 0), C = pt(hw, 0), Lp = pt(-hw, hw * 2), rad = r1(hw * 2);
+      const cross = (Lp[0] - H[0]) * (C[1] - H[1]) - (Lp[1] - H[1]) * (C[0] - H[0]);
+      o += `<path d="M ${f(Lp)} A ${rad} ${rad} 0 0 ${cross > 0 ? 1 : 0} ${f(C)}" class="po-arc"/>`;
+      o += ln(H, Lp, "po-leaf") + ln(pt(-hw, -q), pt(-hw, q), "po-jamb") + ln(pt(hw, -q), pt(hw, q), "po-jamb");
+      if (op.main && op.side === "S") {
+        o += `<text x="${r1(P[0])}" y="${r1(P[1] - Nv[1] * (t / 2 + 13))}" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">প্রবেশ ↑</text>`;
+      }
+    } else {
+      const g = t * 0.28;
+      o += `<polygon points="${f(pt(-hw, -g))} ${f(pt(hw, -g))} ${f(pt(hw, g))} ${f(pt(-hw, g))}" fill="#cfe8fc"/>`;
+      o += ln(pt(-hw, -g), pt(hw, -g), "pw-line") + ln(pt(-hw, g), pt(hw, g), "pw-line") + ln(pt(-hw, 0), pt(hw, 0), "pw-mid");
+      o += ln(pt(-hw, -q), pt(-hw, q), "po-jamb") + ln(pt(hw, -q), pt(hw, q), "po-jamb");
+    }
+    return o;
+  }
+
+  function dimH(xa, xb, y, text, from) {
+    const tk = x => `<line x1="${r1(x - 4)}" y1="${r1(y + 4)}" x2="${r1(x + 4)}" y2="${r1(y - 4)}" class="pd-tick"/>`;
+    return `<line x1="${r1(xa)}" y1="${r1(from)}" x2="${r1(xa)}" y2="${r1(y - 5)}" class="pd-ext"/>` +
+      `<line x1="${r1(xb)}" y1="${r1(from)}" x2="${r1(xb)}" y2="${r1(y - 5)}" class="pd-ext"/>` +
+      `<line x1="${r1(xa)}" y1="${r1(y)}" x2="${r1(xb)}" y2="${r1(y)}" class="pd-line"/>${tk(xa)}${tk(xb)}` +
+      `<text x="${r1((xa + xb) / 2)}" y="${r1(y - 5)}" text-anchor="middle" font-size="12" class="pd-text">${text}</text>`;
+  }
+  function dimV(ya, yb, x, text, from, textSide) {
+    const tk = y => `<line x1="${r1(x - 4)}" y1="${r1(y + 4)}" x2="${r1(x + 4)}" y2="${r1(y - 4)}" class="pd-tick"/>`;
+    const dir = from > x ? -1 : 1, tx = x + textSide * 6, my = (ya + yb) / 2;
+    return `<line x1="${r1(from)}" y1="${r1(ya)}" x2="${r1(x + dir * 5)}" y2="${r1(ya)}" class="pd-ext"/>` +
+      `<line x1="${r1(from)}" y1="${r1(yb)}" x2="${r1(x + dir * 5)}" y2="${r1(yb)}" class="pd-ext"/>` +
+      `<line x1="${r1(x)}" y1="${r1(ya)}" x2="${r1(x)}" y2="${r1(yb)}" class="pd-line"/>${tk(ya)}${tk(yb)}` +
+      `<text x="${r1(tx)}" y="${r1(my)}" text-anchor="middle" font-size="12" class="pd-text" transform="rotate(-90 ${r1(tx)} ${r1(my)})">${text}</text>`;
+  }
+
+  function buildPlan() {
+    const rooms = rooms2D.filter(r => r && r.len > 0 && r.wid > 0);
+    if (!rooms.length) return null;
+    const shape = document.querySelector('input[name="shape"]:checked').value;
+    const houseType = document.querySelector('input[name="houseType"]:checked').value;
+    const brick = houseType !== "tin";
+    const wallIn = +$id("wallThick").value || 5;
+    const vW = num("verandaWid", 0), doors = num("doorCount", 0), wins = num("winCount", 0);
+
+    const rects = []; let cx = 0;
+    rooms.forEach(r => { rects.push({ name: r.name, x: cx, y: 0, w: r.len, h: r.wid, kind: "room", it: r.it || [] }); cx += r.len; });
+    const mLen = cx, mWid = Math.max(...rects.map(r => r.h));
+    const lLen = num("lLen", 0), lWid = num("lWid", 0);
+    let wing = null;
+    if (shape === "lshape" && lLen > 0 && lWid > 0) { wing = { name: "এল (L) অংশ", x: mLen, y: 0, w: lWid, h: lLen, kind: "wing" }; rects.push(wing); }
+    const totalW = mLen + (wing ? wing.w : 0);
+    const totalH = Math.max(mWid + vW, wing ? wing.h : 0);
+
+    const inner = PLAN_W - PLAN_ML - PLAN_MR;
+    const s = Math.max(2.2, Math.min(inner / totalW, 560 / totalH, 26));
+    const MT = 92, extra = wing ? 30 : 0;
+    const ox = PLAN_ML + (inner - totalW * s) / 2, oy = MT;
+    const X = v => ox + v * s, Y = v => oy + v * s;
+    const t = brick ? Math.max(3, wallIn / 12 * s) : Math.max(2.4, 0.2 * s);
+    const wallCol = brick ? "#2b3742" : "#607d8b";
+    const planBottom = oy + totalH * s;
+    const titleY = planBottom + extra + 38, H = titleY + 52 + 16;
+
+    const lay = layoutOpenings(rects, doors, wins, mWid, vW);
+    lastPlan = { rects, lay, vW, mWid, mLen, totalW, totalH, brick, furn: [] };
+    const g = [];
+    g.push(`<defs>
+      <pattern id="pgrid" x="${r1(ox)}" y="${r1(oy)}" width="${r1(5 * s)}" height="${r1(5 * s)}" patternUnits="userSpaceOnUse"><path d="M ${r1(5 * s)} 0 L 0 0 0 ${r1(5 * s)}" fill="none" stroke="#e4eaee" stroke-width="0.8"/></pattern>
+      <pattern id="pvh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#b7c7bd" stroke-width="1.2"/></pattern>
+    </defs>`);
+    g.push(`<rect x="0" y="0" width="${PLAN_W}" height="${r1(H)}" fill="#fdfefe"/>`);
+    g.push(`<rect x="12" y="12" width="${PLAN_W - 24}" height="${r1(H - 24)}" fill="url(#pgrid)"/>`);
+    g.push(`<rect x="6" y="6" width="${PLAN_W - 12}" height="${r1(H - 12)}" fill="none" stroke="#9fb0b8" stroke-width="1.2"/>`);
+    g.push(`<rect x="11" y="11" width="${PLAN_W - 22}" height="${r1(H - 22)}" fill="none" stroke="#c5d0d6" stroke-width="0.8"/>`);
+
+    if (vW > 0) {
+      g.push(`<rect x="${r1(X(0))}" y="${r1(Y(mWid))}" width="${r1(mLen * s)}" height="${r1(vW * s)}" fill="url(#pvh)" stroke="#90a4ae" stroke-width="1.1" stroke-dasharray="6 4"/>`);
+      const cs = Math.max(4.5, 0.5 * s), n = Math.max(1, Math.ceil(mLen / 9)), yy = Y(mWid + vW);
+      for (let i = 0; i <= n; i++) {
+        const px = X(i * mLen / n);
+        g.push(`<rect x="${r1(px - cs / 2)}" y="${r1(yy - cs / 2)}" width="${r1(cs)}" height="${r1(cs)}" fill="#2b3742"/>`);
+      }
+      if (vW * s >= 26) g.push(`<text x="${r1(X(mLen / 2))}" y="${r1(Y(mWid + vW / 2) + 4)}" text-anchor="middle" font-size="12" fill="#546e7a" font-weight="600">বারান্দা · ${ft(vW)} ফিট</text>`);
+      g.push(`<text x="${r1(X(mLen / 2))}" y="${r1(yy + 22)}" text-anchor="middle" font-size="11.5" fill="#78909c">▼ সামনের দিক (রাস্তা)</text>`);
+    } else {
+      g.push(`<text x="${r1(X(mLen / 2))}" y="${r1(Y(mWid) + 22)}" text-anchor="middle" font-size="11.5" fill="#78909c">▼ সামনের দিক (রাস্তা)</text>`);
+    }
+
+    rects.forEach(r => g.push(`<rect x="${r1(X(r.x))}" y="${r1(Y(r.y))}" width="${r1(r.w * s)}" height="${r1(r.h * s)}" fill="${FLOOR_TINT[planKind(r.name)]}"/>`));
+    rects.forEach(r => g.push(`<rect x="${r1(X(r.x))}" y="${r1(Y(r.y))}" width="${r1(r.w * s)}" height="${r1(r.h * s)}" fill="none" stroke="${wallCol}" stroke-width="${r1(t)}" stroke-linejoin="miter"/>`));
+    const usedIt = new Set(), missIt = []; let fcAny = false;
+    rects.forEach(r => {
+      if (!(r.it && r.it.length)) return;
+      const zones = r.kind === "room" ? [{ x: r.x + r.w / 2 - DW() / 2 - 0.5, y: r.y + r.h - DW() - 1, w: DW() + 1, h: DW() + 1 }] : [];
+      if (r.it.includes("fc") && r.w > 3 && r.h > 3) {
+        fcAny = true;
+        g.push(`<rect x="${r1(X(r.x + 1))}" y="${r1(Y(r.y + 1))}" width="${r1((r.w - 2) * s)}" height="${r1((r.h - 2) * s)}" fill="#f3e5f5" fill-opacity="0.45" stroke="#8e24aa" stroke-width="1.3" stroke-dasharray="6 3"/>`);
+        if (r.w * s >= 70) g.push(`<text x="${r1(X(r.x + 1.4))}" y="${r1(Y(r.y + 1) + 11)}" font-size="9" fill="#8e24aa" font-weight="600">ফল সিলিং</text>`);
+      }
+      const res = placeItems(r, zones);
+      res.placed.forEach(o => { usedIt.add(o.k); g.push(furnSVG(o, r, X, Y, s)); lastPlan.furn.push({ r, o }); });
+      res.miss.forEach(k => missIt.push(r.name + ": " + ITEMS[k].sn + " বসানোর জায়গা হয়নি"));
+    });
+    lay.ops.forEach(o => g.push(openingSVG(o, rects[o.i], s, t, X, Y)));
+
+    rects.forEach(r => {
+      const wpx = r.w * s, hpx = r.h * s;
+      const mx = X(r.x) + wpx / 2, my = Y(r.y) + hpx / 2 - hpx * 0.05;
+      let nf = Math.max(10, Math.min(16, s * 1.1));
+      const maxW = wpx - 12;
+      if (r.name.length * nf * 0.62 > maxW) nf = Math.max(8, maxW / (r.name.length * 0.62));
+      const sf = Math.max(9, nf * 0.8), lines = [];
+      if (wpx >= 46 && hpx >= 30) lines.push([r.name, nf, 700, "#1f2d3a"]);
+      if (wpx >= 78 && hpx >= 56) lines.push([`${ft(r.w)} × ${ft(r.h)} ফিট`, sf, 500, "#455a64"]);
+      if (wpx >= 78 && hpx >= 80) lines.push([`${fmt(r.w * r.h)} বর্গফুট`, sf, 600, "#1b5e20"]);
+      const tot = lines.reduce((a, l) => a + l[1] * 1.3, 0);
+      let yy = my - tot / 2;
+      lines.forEach(l => { yy += l[1] * 1.3; g.push(`<text x="${r1(mx)}" y="${r1(yy - l[1] * 0.28)}" text-anchor="middle" font-size="${r1(l[1])}" font-weight="${l[2]}" fill="${l[3]}">${esc(l[0])}</text>`); });
+    });
+
+    // মাপের দাগ
+    const top = oy - 4;
+    const segs = rects.length > 1;
+    const chainY = oy - 24, overallY = segs ? oy - 50 : oy - 24;
+    if (segs) rects.forEach(r => g.push(dimH(X(r.x), X(r.x + r.w), chainY, ft(r.w), top)));
+    g.push(dimH(X(0), X(totalW), overallY, `${ft(totalW)} ফিট`, segs ? chainY - 5 : top));
+    const lx = ox - 24;
+    g.push(dimV(Y(0), Y(mWid), lx, ft(mWid), ox - 4, -1));
+    if (vW > 0) {
+      g.push(dimV(Y(mWid), Y(mWid + vW), lx, ft(vW), ox - 4, -1));
+      g.push(dimV(Y(0), Y(mWid + vW), ox - 50, `${ft(mWid + vW)} ফিট`, lx - 5, -1));
+    }
+    if (wing) {
+      const rx = X(totalW) + 24;
+      g.push(dimV(Y(0), Y(wing.h), rx, `${ft(wing.h)} ফিট`, X(totalW) + 4, 1));
+      g.push(dimH(X(wing.x), X(wing.x + wing.w), Y(wing.h) + 26, ft(wing.w), Y(wing.h) + 4));
+    }
+
+    // টাইটেল ব্লক ও স্কেল
+    const area = rects.reduce((a, r) => a + r.w * r.h, 0), vA = vW * mLen;
+    g.push(`<rect x="16" y="${r1(titleY)}" width="${PLAN_W - 32}" height="52" fill="#f7faf8" stroke="#90a4ae" stroke-width="1"/>`);
+    g.push(`<line x1="${PLAN_W - 210}" y1="${r1(titleY)}" x2="${PLAN_W - 210}" y2="${r1(titleY + 52)}" stroke="#90a4ae"/>`);
+    g.push(`<text x="28" y="${r1(titleY + 19)}" font-size="14" font-weight="700" fill="#1b5e20">ঘরের প্ল্যান · প্রাথমিক ধারণা</text>`);
+    g.push(`<text x="28" y="${r1(titleY + 35)}" font-size="11.5" fill="#455a64">ঘর ${fmt(area)} বর্গফুট${vW > 0 ? " · বারান্দা " + fmt(vA) + " বর্গফুট" : ""}</text>`);
+    g.push(`<text x="28" y="${r1(titleY + 48)}" font-size="11" fill="#607d8b">${brick ? wallIn + " ইঞ্চি ইটের দেয়াল" : "টিনের বেড়া"} · দরজা ${lay.doorsPlaced} · জানালা ${lay.winsPlaced}</text>`);
+    const sf = totalW >= 40 ? 20 : totalW >= 18 ? 10 : 5, sw = sf * s, sx = PLAN_W - 28 - sw, sy = titleY + 24;
+    g.push(`<text x="${r1(PLAN_W - 205 + 6)}" y="${r1(titleY + 15)}" font-size="11" font-weight="600" fill="#455a64">স্কেল (আনুমানিক)</text>`);
+    for (let i = 0; i < 4; i++) g.push(`<rect x="${r1(sx + i * sw / 4)}" y="${r1(sy)}" width="${r1(sw / 4)}" height="6" fill="${i % 2 ? "#fff" : "#2b3742"}" stroke="#2b3742" stroke-width="0.8"/>`);
+    g.push(`<text x="${r1(sx)}" y="${r1(sy + 19)}" text-anchor="middle" font-size="10.5" fill="#455a64">0</text>`);
+    g.push(`<text x="${r1(sx + sw)}" y="${r1(sy + 19)}" text-anchor="middle" font-size="10.5" fill="#455a64">${sf} ফিট</text>`);
+
+    const warns = missIt.map(m => m + " (খরচে ধরা আছে)।");
+    if (doors < lay.roomCount) warns.push(`${lay.roomCount - Math.min(doors, lay.roomCount)}টি রুমে দরজা ধরা নেই। দরজার সংখ্যা বাড়ালে নকশায় বসবে।`);
+    if (lay.doorsPlaced < doors) warns.push(`${doors - lay.doorsPlaced}টি দরজা নকশায় বসানোর জায়গা পাওয়া যায়নি (হিসাবে ধরা আছে)।`);
+    if (lay.winsPlaced < wins) warns.push(`${wins - lay.winsPlaced}টি জানালা নকশায় বসানোর জায়গা পাওয়া যায়নি (হিসাবে ধরা আছে)।`);
+    const label = `ঘরের প্ল্যান: ${rects.length}টি অংশ, মোট ${fmt(area)} বর্গফুট, দরজা ${lay.doorsPlaced}টি, জানালা ${lay.winsPlaced}টি`;
+    return { svg: `<svg viewBox="0 0 ${PLAN_W} ${r1(H)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}">${g.join("")}</svg>`, warns, used: [...usedIt], fc: fcAny, doorsPlaced: lay.doorsPlaced, winsPlaced: lay.winsPlaced, brick, wallCol };
+  }
+
+  function renderPlan() {
+    const stage = $id("canvas-2d");
+    if (!stage) return;
+    lastPlan = null;
+    const out = buildPlan();
+    const legend = $id("plan-legend"), warn = $id("plan-warn");
+    if (!out) {
+      stage.innerHTML = `<div class="plan-empty">কোনো রুম নেই। উপরে "➕ রুম যোগ" চাপুন।</div>`;
+      legend.innerHTML = ""; warn.classList.add("hidden");
+      return;
+    }
+    stage.innerHTML = out.svg;
+    legend.innerHTML =
+      `<span class="lg"><svg width="26" height="12"><rect x="0" y="2" width="26" height="8" fill="${out.wallCol}"/></svg>${out.brick ? "ইটের দেয়াল" : "টিনের বেড়া"}</span>` +
+      `<span class="lg"><svg width="26" height="18"><line x1="3" y1="15" x2="3" y2="3" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M 3 3 A 12 12 0 0 1 15 15" fill="none" stroke="#b45309" stroke-width="1.1" stroke-dasharray="3 2.5"/></svg>দরজা (${out.doorsPlaced})</span>` +
+      `<span class="lg"><svg width="26" height="12"><rect x="0" y="2" width="26" height="8" fill="#cfe8fc"/><line x1="0" y1="2" x2="26" y2="2" stroke="#1565c0"/><line x1="0" y1="6" x2="26" y2="6" stroke="#1565c0" stroke-width="1.8"/><line x1="0" y1="10" x2="26" y2="10" stroke="#1565c0"/></svg>জানালা (${out.winsPlaced})</span>` +
+      `<span class="lg"><svg width="26" height="12"><rect x="0" y="0" width="26" height="12" fill="#eef3f0" stroke="#90a4ae" stroke-dasharray="4 3"/></svg>বারান্দা</span>`;
+    legend.innerHTML += out.used.map(k => `<span class="lg">▪ ${esc(ITEMS[k].n)}</span>`).join("") + (out.fc ? `<span class="lg"><svg width="26" height="12"><rect x="1" y="1" width="24" height="10" fill="none" stroke="#8e24aa" stroke-dasharray="4 3"/></svg>ফল সিলিং</span>` : "");
+    warn.innerHTML = out.warns.map(w => "⚠️ " + esc(w)).join("<br>");
+    warn.classList.toggle("hidden", !out.warns.length);
+  }
+
+  function resetZero() {
+    ["mainLen","mainWid","verandaWid","lLen","lWid","roomCount","bedCount","guestCount","diningCount","doorCount","winCount","sandFill","toiletCount","kitchenCount"].forEach(id => document.getElementById(id).value = 0);
+    calculateAll();
+  }
+
+  function setDefaultSizes() {
+    document.getElementById("mainLen").value = 36;
+    document.getElementById("mainWid").value = 12;
+    document.getElementById("verandaWid").value = 6;
+    document.getElementById("roomCount").value = 3;
+    document.getElementById("bedCount").value = 2;
+    document.getElementById("guestCount").value = 1;
+    document.getElementById("diningCount").value = 1;
+    document.getElementById("wallHeight").value = 9;
+    document.getElementById("doorCount").value = 3;
+    document.getElementById("winCount").value = 3;
+    document.getElementById("sandFill").value = 1.5;
+    calculateAll();
+  }
+
+  function setViewMode(mode, btn) {
+    viewMode = mode;
+    document.querySelectorAll(".tabs .tab-btn[data-view]").forEach(b => b.classList.toggle("active", b === btn));
+    renderTable();
+  }
+
+  function toggleUnit(btn) {
+    altUnit = !altUnit;
+    btn.classList.toggle("active", altUnit);
+    renderTable();
+  }
+
+  function calculateAll() {
+    renderPlan();
+    sched3D();
+    updatePlanChip();
+    const houseType = document.querySelector('input[name="houseType"]:checked').value;
+    const shape = document.querySelector('input[name="shape"]:checked').value;
+    let mLen = num("mainLen", 0);
+    let mWid = num("mainWid", 0);
+    const vWid = num("verandaWid", 0);
+    const lLen = shape === "lshape" ? (num("lLen", 0)) : 0;
+    const lWid = shape === "lshape" ? (num("lWid", 0)) : 0;
+    let rooms = num("roomCount", 0);
+
+    if (document.getElementById("use2DLayout").checked && rooms2D.length > 0) {
+      rooms = rooms2D.length;
+      mLen = rooms2D.reduce((s, r) => s + r.len, 0);
+      mWid = Math.max(...rooms2D.map(r => r.wid));
+    }
+
+    const h = num("wallHeight", 9);
+    const floors = houseType === "rcc" ? (num("floors", 1)) : 1;
+    const doors = num("doorCount", 0);
+    const wins = num("winCount", 0);
+    const soilMult = num("soilType", 1);
+    const sandFill = num("sandFill", 0);
+    const wallThick = num("wallThick", 5);
+    const waste = document.getElementById("optWastage").checked ? 1.05 : 1;
+
+    const rBrick = num("rateBrick", 13);
+    const rCement = num("rateCement", 550);
+    const rSand = num("rateSand", 45);
+    const rRod = num("rateRod", 92);
+    const rTin = num("rateTin", 75);
+    const rAngle = num("rateAngle", 105);
+    const rDoor = num("rateDoor", 8500);
+    const rWin = num("rateWin", 6500);
+    const rKhoa = num("rateKhoa", 95);
+
+    const roomFloor = (mLen * mWid) + (lLen * lWid);
+    const verandaFloor = (mLen + lLen) * vWid;
+    const totalFloor = (roomFloor + verandaFloor) * floors;
+    const roofArea = Math.round((roomFloor + verandaFloor) * 1.12);
+
+    const outerPerim = 2 * (mLen + mWid) + (lLen > 0 ? 2 * lLen : 0);
+    const innerWalls = Math.max(0, rooms - 1) * mWid;
+    const dA = DW() * num("doorH", 7), wA = WW() * num("winH", 4);
+    const openingsSqft = doors * dA + wins * wA;
+    const netWallArea = Math.max(0, ((outerPerim + innerWalls) * h - openingsSqft) * floors);
+
+    lastFloorArea = totalFloor;
+    document.getElementById("statFloor").innerText = Math.round(totalFloor) + " বর্গফুট";
+    document.getElementById("statWall").innerText = Math.round(netWallArea) + " বর্গফুট";
+    document.getElementById("statRoof").innerText = roofArea + " বর্গফুট";
+
+    if (totalFloor === 0) {
+      lastRows = [];
+      renderTable();
+      return;
+    }
+
+    let bricks = 0, cement = 0, sand = 0, khoa = 0, rod = 0, tin = 0, angle = 0;
+
+    sand += Math.round((roomFloor + verandaFloor) * sandFill * 1.15);
+    if (document.getElementById("optFloor").checked) {
+      bricks += Math.round(totalFloor * 3.2);
+      khoa += Math.round(totalFloor * 0.25);
+      cement += Math.round(totalFloor * 0.06);
+      sand += Math.round(totalFloor * 0.25);
+    }
+
+    if (houseType === "tin") {
+      tin += Math.round(netWallArea * 1.1);
+      angle += Math.round(netWallArea * 0.75);
+      bricks += Math.round(outerPerim * 12 * soilMult);
+      cement += Math.round(outerPerim * 0.25);
+    } else {
+      const brickFactor = wallThick === 10 ? 10 : 5.2;
+      bricks += Math.round((netWallArea * brickFactor) + (outerPerim * 18 * soilMult));
+      cement += Math.round(netWallArea * (wallThick === 10 ? 0.14 : 0.08));
+      sand += Math.round(netWallArea * (wallThick === 10 ? 0.55 : 0.32));
+    }
+
+    if (document.getElementById("optPlaster").checked && houseType !== "tin") {
+      cement += Math.round(netWallArea * 0.07);
+      sand += Math.round(netWallArea * 0.28);
+    }
+
+    if (houseType === "rcc") {
+      const slabCft = totalFloor * 0.45;
+      khoa += Math.round(slabCft * 0.9);
+      sand += Math.round(slabCft * 0.45);
+      cement += Math.round(slabCft * 0.18);
+      rod += Math.round(totalFloor * 3.8 * soilMult);
+      if (document.getElementById("optParapet").checked) {
+        bricks += Math.round(outerPerim * 3 * 5);
+        cement += Math.round(outerPerim * 0.25);
+      }
+    } else {
+      tin += Math.round(roofArea * 1.1);
+      angle += Math.round(roofArea * 0.85);
+      if (document.getElementById("optPillar").checked) {
+        const pillars = Math.max(6, Math.round(outerPerim / 10));
+        rod += pillars * 65;
+        cement += pillars * 4;
+        khoa += pillars * 14;
+      }
+    }
+
+    bricks = Math.round(bricks * waste);
+    cement = Math.round(cement * waste);
+    sand = Math.round(sand * waste);
+    khoa = Math.round(khoa * waste);
+    rod = Math.round(rod * waste);
+    tin = Math.round(tin * waste);
+    angle = Math.round(angle * waste);
+
+    const td = Math.min(doors, num("thaiDoor", 0)), tw = Math.min(wins, num("thaiWin", 0));
+    const rows = [];
+    if (bricks > 0) rows.push({ name: "1নং ইট", qty: bricks, unit: "পিস", alt: (bricks/1000).toFixed(2) + " হাজার", mat: bricks * rBrick, lab: 0 });
+    if (cement > 0) rows.push({ name: "সিমেন্ট", qty: cement, unit: "বস্তা", alt: cement + " বস্তা", mat: cement * rCement, lab: 0 });
+    if (sand > 0) rows.push({ name: "বালু (ভিটা ও গাঁথুনি)", qty: sand, unit: "সিএফটি", alt: sand + " সিএফটি", mat: sand * rSand, lab: 0 });
+    if (khoa > 0) rows.push({ name: "ইটের খোয়া / পাথর", qty: khoa, unit: "সিএফটি", alt: khoa + " সিএফটি", mat: khoa * rKhoa, lab: 0 });
+    if (rod > 0) rows.push({ name: "এমএস রড", qty: rod, unit: "কেজি", alt: (rod/1000).toFixed(2) + " টন", mat: rod * rRod, lab: 0 });
+    if (tin > 0) rows.push({ name: "রঙিন / ঢেউটিন", qty: tin, unit: "বর্গফুট", alt: Math.ceil(tin/18) + " পিস (6 ফিট)", mat: tin * rTin, lab: 0 });
+    if (angle > 0) rows.push({ name: "লোহার অ্যাঙ্গেল / বক্স পাইপ", qty: angle, unit: "কেজি", alt: (angle/1000).toFixed(2) + " টন", mat: angle * rAngle, lab: 0 });
+    if (doors - td > 0) rows.push({ name: "দরজা (চৌকাঠ ও পাল্লাসহ)", qty: doors - td, unit: "টি", alt: (doors - td) + " টি", mat: Math.round((doors - td) * rDoor * dA / 21), lab: 0 });
+    if (wins - tw > 0) rows.push({ name: "জানালা (পাল্লাসহ)", qty: wins - tw, unit: "টি", alt: (wins - tw) + " টি", mat: Math.round((wins - tw) * rWin * wA / 16), lab: 0 });
+
+    const thR = num("thaiRate", 600);
+    if (tw > 0) { const a = tw * wA; rows.push({ name: "থাই গ্লাস জানালা (অ্যালুমিনিয়াম ফ্রেমসহ)", qty: tw, unit: "টি", alt: tw + " টি", mat: Math.round(a * thR * 0.8), lab: Math.round(a * thR * 0.2) }); }
+    if (td > 0) { const a = td * dA; rows.push({ name: "থাই গ্লাস দরজা (অ্যালুমিনিয়াম ফ্রেমসহ)", qty: td, unit: "টি", alt: td + " টি", mat: Math.round(a * thR * 0.8), lab: Math.round(a * thR * 0.2) }); }
+    if (document.getElementById("optGrill").checked && (doors + wins > 0)) {
+      const grillCost = Math.round((wins - tw) * 2400 * wA / 16 + doors * 1200 * dA / 21);
+      rows.push({ name: "গ্রিল, মশার নেট ও লক-হার্ডওয়্যার", qty: doors + wins, unit: "সেট", alt: (doors+wins) + " সেট", mat: grillCost, lab: 0 });
+    }
+
+    const toilets = num("toiletCount", 0);
+    if (toilets > 0) {
+      const tCost = toilets * (+document.getElementById("toiletGrade").value);
+      rows.push({ name: "অ্যাটাচড টয়লেট ও স্যানিটারি ফিটিংস", qty: toilets, unit: "টি", alt: toilets + " টি", mat: Math.round(tCost * 0.72), lab: Math.round(tCost * 0.28) });
+    }
+
+    const kitchens = num("kitchenCount", 0);
+    if (kitchens > 0) {
+      const kCost = kitchens * (+document.getElementById("kitchenGrade").value);
+      rows.push({ name: "কিচেন স্ল্যাব ও ফিটিংস", qty: kitchens, unit: "টি", alt: kitchens + " টি", mat: Math.round(kCost * 0.72), lab: Math.round(kCost * 0.28) });
+    }
+
+    const tankCost = num("tankOption", 0);
+    if (tankCost > 0) {
+      rows.push({ name: "সেপটিক ট্যাংক ও পানির ট্যাংকি", qty: 1, unit: "সেট", alt: "1 সেট", mat: Math.round(tankCost * 0.75), lab: Math.round(tankCost * 0.25) });
+    }
+
+    const tilesAreaMode = document.getElementById("tilesArea").value;
+    if (tilesAreaMode !== "none") {
+      const tSqft = tilesAreaMode === "all" ? totalFloor : (roomFloor * floors);
+      const tRate = num("tilesRate", 65);
+      rows.push({ name: "ফ্লোর টাইলস ও ফিটিংস", qty: Math.round(tSqft), unit: "বর্গফুট", alt: Math.round(tSqft) + " বর্গফুট", mat: Math.round(tSqft * tRate), lab: Math.round(tSqft * 32) });
+    }
+
+    if (document.getElementById("optPaint").checked) {
+      const pSqft = Math.round(netWallArea * 1.8);
+      rows.push({ name: "রঙ, পুটি ও সিলার কাজ", qty: pSqft, unit: "বর্গফুট", alt: pSqft + " বর্গফুট", mat: Math.round(pSqft * 14), lab: Math.round(pSqft * 11) });
+    }
+
+    if (document.getElementById("optElectric").checked) {
+      rows.push({ name: "ইলেকট্রিক ওয়্যারিং ও সুইচ-সকেট", qty: Math.round(totalFloor), unit: "বর্গফুট", alt: Math.round(totalFloor) + " বর্গফুট", mat: Math.round(totalFloor * 38), lab: Math.round(totalFloor * 22) });
+    }
+
+    const chk = id => document.getElementById(id).checked;
+    const foot = roomFloor + verandaFloor;
+    const add = (name, qty, unit, mat, lab) => { if (mat + lab > 0) rows.push({ name, qty: Math.round(qty), unit, alt: Math.round(qty) + " " + unit, mat: Math.round(mat), lab: Math.round(lab) }); };
+    if (chk("optEarth")) add("মাটি কাটা, ভিত খনন ও সাইট প্রস্তুত", foot, "বর্গফুট", 0, foot * (houseType === "tin" ? 14 : 28) * soilMult);
+    if (chk("optFound") && houseType === "rcc") {
+      add("কলাম, বিম ও ফুটিং কংক্রিট (সিমেন্ট, খোয়া, বালু)", totalFloor, "বর্গফুট", (totalFloor * 0.1 * rCement + totalFloor * 0.45 * rKhoa + totalFloor * 0.22 * rSand) * waste * soilMult, totalFloor * 45);
+    } else if (chk("optFound") && houseType === "half") {
+      const bl = (outerPerim + innerWalls * 0.5) * floors;
+      add("ভিত বিম, প্লিন্থ ও লিন্টেল ঢালাই (রড, সিমেন্ট, খোয়া, বালু)", bl, "ফিট", (bl * 2.6 * rRod + bl * 0.25 * rCement + bl * 1.0 * rKhoa + bl * 0.5 * rSand) * waste, bl * 90);
+    }
+    if (houseType === "rcc") {
+      if (chk("optCenter")) add("ছাদ সেন্টারিং (বাঁশ, কাঠ, পাটাতন) ও ঢালাই-রড বাঁধাই মজুরি", foot * floors, "বর্গফুট", foot * floors * 55, foot * floors * 80);
+      if (chk("optParapet")) add("জলছাদ / ছাদ ওয়াটারপ্রুফিং", roofArea, "বর্গফুট", roofArea * 22, roofArea * 13);
+      if (chk("optStair") && floors > 1) add("সিঁড়ি (ঢালাই ও রেলিংসহ)", floors - 1, "তলা", (floors - 1) * 28000, (floors - 1) * 14000);
+    } else {
+      const cr = num("ceilType", 0);
+      if (cr > 0) { const ca = roomFloor + (document.getElementById("ceilArea").value === "all" ? verandaFloor : 0); add("টিনের নিচে ফোম / সিলিং", ca, "বর্গফুট", ca * cr * 0.75, ca * cr * 0.25); }
+      if (chk("optRoofLab")) add("টিনের চাল / কাঠামো বসানোর মজুরি", roofArea, "বর্গফুট", 0, roofArea * 12);
+    }
+    const ws = num("waterSrc", 0);
+    add("পানির উৎস (টিউবওয়েল / পাম্প)", 1, "সেট", ws * 0.8, ws * 0.2);
+    const bnd = num("boundaryLen", 0);
+    add("সীমানা প্রাচীর", bnd, "ফিট", bnd * 620, bnd * 330);
+    if (chk("optGate")) add("লোহার মূল গেট", 1, "টি", 16000, 4000);
+    const fan = num("fanCount", 0), lt = num("lightCount", 0);
+    if (chk("optFan")) add("সিলিং ফ্যান ও লাইট", fan + lt, "টি", fan * 3600 + lt * 450, fan * 300 + lt * 100);
+    if (chk("optMisc")) add("সাইট বিবিধ (কিউরিং, বিদ্যুৎ, পরিষ্কার, প্রহরী)", totalFloor, "বর্গফুট", totalFloor * 8, totalFloor * 4);
+    const fg = num("furnGrade", 1), cnt = {}; let fcA = 0;
+    rooms2D.forEach(r => (r.it || []).forEach(k => { if (k === "fc") fcA += r.len * r.wid; else if (ITEMS[k]) cnt[k] = (cnt[k] || 0) + 1; }));
+    PLACE_ORDER.forEach(k => { if (cnt[k]) add(ITEMS[k].n, cnt[k], "টি", cnt[k] * ITEMS[k].p * fg, 0); });
+    const fr = num("fcRate", 150);
+    add("ফল সিলিং (রুমে টিক দেওয়া অংশ)", fcA, "বর্গফুট", fcA * fr * 0.75, fcA * fr * 0.25);
+    const masonRate = houseType === "tin" ? 80 : (houseType === "half" ? 140 : 200);
+    if (chk("optMason")) rows.push({ name: "রাজমিস্ত্রি / কাঠামো মিস্ত্রি মজুরি", qty: Math.round(totalFloor), unit: "বর্গফুট", alt: Math.round(totalFloor) + " বর্গফুট", mat: 0, lab: Math.round(totalFloor * masonRate) });
+
+    const sum = k => rows.reduce((a, r) => a + r[k], 0);
+    if (chk("optTransport")) add("গাড়িভাড়া, মাল নামানো ও বহন", 4, "% মালের", 0, sum("mat") * 0.04);
+    const dsg = num("costDesign", 0);
+    add("নকশা, ইঞ্জিনিয়ার ও অনুমোদন", totalFloor, "বর্গফুট", 0, totalFloor * dsg);
+    const pc = num("contingency", 0), base = sum("mat") + sum("lab");
+    if (pc > 0 && base > 0) { const c = base * pc / 100, ms = sum("mat") / base; add("অপ্রত্যাশিত খরচের বাফার (" + pc + "%)", pc, "%", c * ms, c * (1 - ms)); }
+    lastRows = rows;
+    renderTable(totalFloor);
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("estimate-body");
+    tbody.innerHTML = "";
+    let total = 0;
+
+    lastRows.forEach(r => {
+      let cost = viewMode === "all" ? (r.mat + r.lab) : (viewMode === "mat" ? r.mat : r.lab);
+      if (cost <= 0) return;
+      total += cost;
+      const qtyStr = altUnit ? r.alt : `${r.qty.toLocaleString("en-IN")} ${r.unit}`;
+      tbody.innerHTML += `<tr><td>${r.name}</td><td>${qtyStr}</td><td>${cost.toLocaleString("en-IN")} ৳</td></tr>`;
+    });
+
+    const fArea = lastFloorArea;
+    const perSqft = fArea > 0 ? Math.round(total / fArea) : 0;
+    document.getElementById("grandTotal").innerText = total.toLocaleString("en-IN") + " টাকা";
+    document.getElementById("stickyTotal").innerText = total.toLocaleString("en-IN") + " টাকা";
+    document.getElementById("perSqftCost").innerText = perSqft.toLocaleString("en-IN") + " টাকা";
+  }
+
+  const SKIP_IDS = ["login-email", "login-pass", "saveCodeBox"];
+  const storeKey = () => "ghor_hisab_data_" + (window.currentUid || "guest");
+
+  function getFormState() {
+    const inputs = {};
+    document.querySelectorAll("input, select").forEach(el => {
+      if (!el.id || SKIP_IDS.includes(el.id)) return;
+      inputs[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    ["region", "houseType", "shape"].forEach(n => { const c = document.querySelector(`input[name="${n}"]:checked`); if (c) inputs[n] = c.value; });
+    inputs.rooms2D = rooms2D;
+    return inputs;
+  }
+
+  function applyFormState(data) {
+    if (!data || typeof data !== "object") return false;
+    Object.keys(data).forEach(k => {
+      if (["region", "houseType", "shape", "rooms2D"].includes(k)) return;
+      const el = document.getElementById(k);
+      if (!el || SKIP_IDS.includes(k) || !["INPUT", "SELECT"].includes(el.tagName)) return;
+      const v = data[k];
+      if (el.type === "checkbox") el.checked = !!v;
+      else if (el.tagName === "SELECT") { if ([...el.options].some(o => o.value === String(v))) el.value = String(v); }
+      else if (el.type === "number") { if (isFinite(+v)) el.value = String(v); }
+    });
+    ["region", "houseType", "shape"].forEach(n => {
+      if (!data[n]) return;
+      const r = document.querySelector(`input[name="${n}"][value="${CSS.escape(String(data[n]))}"]`);
+      if (r) r.checked = true;
+    });
+    toggleLShape();
+    if (Array.isArray(data.rooms2D)) {
+      const clean = data.rooms2D.slice(0, 20).map(r => ({
+        name: String((r && r.name) || "রুম").slice(0, 24),
+        len: (r && +r.len > 0) ? Math.min(200, +r.len) : 12,
+        wid: (r && +r.wid > 0) ? Math.min(200, +r.wid) : 10,
+        it: (r && Array.isArray(r.it)) ? r.it.filter(k => ITEMS[k]) : []
+      }));
+      if (clean.length) rooms2D = clean;
+    }
+    renderRooms2D();
+    calculateAll();
+    return true;
+  }
+
+  function saveEstimateLocal() {
+    try {
+      localStorage.setItem(storeKey(), JSON.stringify(getFormState()));
+      toast(window.currentUid
+        ? "✅ হিসাব সেভ হয়েছে। পরে এই অ্যাকাউন্টে লগইন করলেই ফিরে পাবেন।"
+        : "✅ এই ব্রাউজারে সেভ হয়েছে। অন্যরা যেন না দেখে, চাইলে লগইন করে সেভ করুন।");
+    } catch (e) {
+      toast("❌ সেভ করা গেল না। নিচের \"সেভ কোড\" কপি করে রেখে দিন।");
+    }
+  }
+
+  function loadSavedLocal() {
+    let ok = false;
+    try {
+      const raw = localStorage.getItem(storeKey());
+      if (raw) { ok = applyFormState(JSON.parse(raw)); if (ok) toast("আপনার সেভ করা হিসাব ফিরিয়ে আনা হয়েছে।"); }
+    } catch (e) {}
+    if (!ok) renderRooms2D();
+  }
+
+  function clearSavedLocal() {
+    if (!confirm("সেভ করা হিসাব মুছে ফেলবেন?")) return;
+    try { localStorage.removeItem(storeKey()); } catch (e) {}
+    toast("🗑 সেভ করা হিসাব মুছে ফেলা হয়েছে।");
+  }
+
+  function generateSaveCode() {
+    const code = "GHOR2:" + btoa(unescape(encodeURIComponent(JSON.stringify(getFormState()))));
+    const box = document.getElementById("saveCodeBox");
+    box.value = code;
+    box.select();
+    copyText(code).then(ok => toast(ok ? "📋 সেভ কোড তৈরি ও কপি হয়েছে। নোটসে রেখে দিন।" : "সেভ কোড তৈরি হয়েছে। বক্সের লেখা চেপে ধরে কপি করুন।"));
+  }
+
+  function restoreSaveCode() {
+    const raw = document.getElementById("saveCodeBox").value.trim().replace(/\s+/g, "");
+    if (!raw) { toast("আগে সেভ কোড পেস্ট করুন।"); return; }
+    try {
+      const code = raw.replace(/^GHOR2:/, "");
+      const data = JSON.parse(decodeURIComponent(escape(atob(code))));
+      if (!applyFormState(data)) throw new Error("bad");
+      toast("♻ আপনার আগের হিসাব ফিরে এসেছে।");
+    } catch (e) {
+      toast("❌ ভুল কোড দেওয়া হয়েছে। পুরো কোড আবার পেস্ট করুন।");
+    }
+  }
+
+  function buildSummaryText() {
+    let text = `🏠 ঘর নির্মাণের মালামাল ও খরচ এস্টিমেট\nমোট এরিয়া: ${document.getElementById("statFloor").innerText}\n------------------------\n`;
+    lastRows.forEach(r => {
+      let cost = viewMode === "all" ? (r.mat + r.lab) : (viewMode === "mat" ? r.mat : r.lab);
+      if (cost > 0) text += `• ${r.name}: ${r.qty} ${r.unit} = ${cost.toLocaleString("en-IN")} টাকা\n`;
+    });
+    text += `------------------------\nসর্বমোট আনুমানিক খরচ: ${document.getElementById("grandTotal").innerText}`;
+    return text;
+  }
+
+  function copyEstimateText() {
+    copyText(buildSummaryText()).then(ok => toast(ok ? "📋 পুরো হিসাবের লিস্ট কপি হয়েছে।" : "❌ কপি করা গেল না। হোয়াটসঅ্যাপে পাঠান বাটন ব্যবহার করুন।"));
+  }
+
+  function shareWhatsApp() {
+    const url = "https://wa.me/?text=" + encodeURIComponent(buildSummaryText());
+    const w = window.open(url, "_blank");
+    if (w) w.opener = null; else location.href = url;
+  }
+
+  // লগইন ছাড়াই সরাসরি শুরু
+  renderRooms2D();
+  calculateAll();
+</script>
+</body>
+</html>
